@@ -112,7 +112,7 @@ useNoteHighlight(containerRef, activeNoteIds, getElementAttr);
 
 ### `useNoteClick(containerRef, { getTimeForElement, onNoteClick })`
 
-Seeks when a note on the score is clicked. Hit-testing walks up from the click target, so noteheads, stems, and glyphs resolve to the enclosing note id; elements outside the timemap are inert. The container gets `cursor: pointer` while hovering a clickable note.
+Seeks when a note on the score is clicked. Hit-testing walks up from the click target, so noteheads and glyphs resolve to the enclosing note id; a chord-level stem or augmentation dot resolves to that chord's earliest note. Elements outside the timemap (measures, clefs, dynamics) are inert. The container gets `cursor: pointer` while hovering a clickable note.
 
 ```tsx
 const handleNoteClick = useCallback((_xmlId: string, time: number) => {

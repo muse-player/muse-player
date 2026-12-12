@@ -182,7 +182,7 @@ This hook is purely side-effectful — it returns nothing.
 
 ### useNoteClick
 
-Turns clicks on score notes into seeks: a click on any element inside the timemap calls `onNoteClick` with that note's id and time. Clicking a notehead, stem, or glyph resolves to the enclosing note id; measures, clefs, and dynamics are inert.
+Turns clicks on score notes into seeks: a click on any element inside the timemap calls `onNoteClick` with that note's id and time. Clicking a notehead or glyph resolves to the enclosing note id; a chord-level stem or augmentation dot resolves to that chord's earliest note. Measures, clefs, and dynamics are inert.
 
 ```ts
 function useNoteClick(

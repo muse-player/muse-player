@@ -181,7 +181,7 @@ function useNoteHighlight(
 
 ### useNoteClick
 
-把谱面音符上的点击转换为跳转：点击时间映射内的任意元素时，以该音符的 id 与时间调用 `onNoteClick`。点中符头、符干或字形会解析到外层音符 id；小节、谱号、力度记号不响应。
+把谱面音符上的点击转换为跳转：点击时间映射内的任意元素时，以该音符的 id 与时间调用 `onNoteClick`。点中符头或字形会解析到外层音符 id；chord 级别的符干与增时点会解析到该和弦最早发声的音符。小节、谱号、力度记号不响应。
 
 ```ts
 function useNoteClick(
