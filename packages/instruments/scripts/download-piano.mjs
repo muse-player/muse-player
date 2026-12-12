@@ -9,9 +9,32 @@ const __dirname = path.dirname(__filename);
 const PIANO_BASE_URL
   = "https://nbrosowsky.github.io/tonejs-instruments/samples/piano/";
 
-const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const NOTES = [
+  "C",
+  "C#",
+  "D",
+  "D#",
+  "E",
+  "F",
+  "F#",
+  "G",
+  "G#",
+  "A",
+  "A#",
+  "B",
+];
 
-function downloadFile(url: string, destination: string): Promise<void> {
+// Write the manifest in note-name then octave order so regenerating it is
+// idempotent against the committed, sorted file.
+function compareNoteKeys(a, b) {
+  const nameA = a.replace(/\d+$/, "");
+  const nameB = b.replace(/\d+$/, "");
+  return nameA === nameB
+    ? Number(a.slice(nameA.length)) - Number(b.slice(nameB.length))
+    : nameA.localeCompare(nameB);
+}
+
+function downloadFile(url, destination) {
   return new Promise((resolve, reject) => {
     const file = fs.createWriteStream(destination);
     https
@@ -37,7 +60,7 @@ function downloadFile(url: string, destination: string): Promise<void> {
   });
 }
 
-function getFileName(note: string, octave: number): string {
+function getFileName(note, octave) {
   // tonejs-instruments uses 's' for sharp
   return `${note.replace("#", "s")}${octave}.mp3`;
 }
@@ -50,8 +73,8 @@ async function main() {
 
   console.log("Downloading piano samples...");
 
-  const manifest: Record<string, string> = {};
-  const tasks: Promise<void>[] = [];
+  const manifest = {};
+  const tasks = [];
 
   // tonejs-instruments covers C1 - G#7 (84 notes, full piano range A0-C8 minus extremes)
   // Octave numbering follows MIDI convention where C marks the octave boundary
@@ -64,23 +87,35 @@ async function main() {
 
       manifest[noteKey] = fileName;
 
-      if (!fs.existsSync(filePath)) {
-        const url = `${PIANO_BASE_URL}${fileName}`;
-        tasks.push(
-          (async () => {
-            await downloadFile(url, filePath);
-            console.log(`Downloaded: ${fileName}`);
-          })(),
-        );
+      if (fs.existsSync(filePath)) {
+        continue;
       }
+
+      const url = `${PIANO_BASE_URL}${fileName}`;
+      tasks.push(
+        (async () => {
+          await downloadFile(url, filePath);
+          console.log(`Downloaded: ${fileName}`);
+        })(),
+      );
     }
   }
 
   await Promise.all(tasks);
 
+  const sortedManifest = {};
+  for (const key of Object.keys(manifest).toSorted(compareNoteKeys)) {
+    sortedManifest[key] = manifest[key];
+  }
+
+  const body = JSON.stringify(sortedManifest, null, 2);
+  const source = Object.keys(sortedManifest).length > 0
+    ? body.replace(/\n\}/, ",\n}")
+    : body;
+
   fs.writeFileSync(
     path.resolve(__dirname, "../src/piano-manifest.ts"),
-    `export const PIANO_MANIFEST = ${JSON.stringify(manifest, null, 2)} as const;\n`,
+    `export const PIANO_MANIFEST = ${source} as const;\n`,
   );
 
   console.log("Done.");

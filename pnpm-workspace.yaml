@@ -10,3 +10,6 @@ packages:
 allowBuilds:
   core-js: true
 
+permissions:
+  "@rspress/core":
+    skills: false
