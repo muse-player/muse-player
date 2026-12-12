@@ -1,28 +1,27 @@
 # @muse-player/component
 
-[![npm version](https://img.shields.io/npm/v/@muse-player/component)](https://www.npmjs.com/package/@muse-player/component)
-[![license](https://img.shields.io/npm/l/@muse-player/component)](../../LICENSE)
+[![npm](https://img.shields.io/npm/v/@muse-player/component.svg)](https://www.npmjs.com/package/@muse-player/component)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 
-UI components for Muse Player, styled with [StyleX](https://stylexjs.com).
+`PlaybackControls` — the transport bar for a Muse Player score: play/pause, stop, seek, tempo and measure readout, styled with StyleX.
 
-## Installation
+## Install
 
 ```bash
-pnpm add @muse-player/component react react-dom
+pnpm add @muse-player/component
 ```
 
-`@muse-player/component` depends on `@muse-player/core` and `@stylexjs/stylex`. React 18+ is a peer dependency.
+```ts
+import "@muse-player/component/style.css";
+```
 
-Styles are bundled with the component and imported automatically — no additional CSS setup is needed.
+The stylesheet must be imported once; the component renders without it but looks unstyled.
 
-## Components
-
-### `<PlaybackControls>`
-
-Play/pause/stop buttons, progress bar with seek, time display, and tempo slider.
+## Quick example
 
 ```tsx
 import { PlaybackControls } from "@muse-player/component";
+import "@muse-player/component/style.css";
 
 <PlaybackControls
   currentMeasure={currentMeasure}
@@ -35,49 +34,28 @@ import { PlaybackControls } from "@muse-player/component";
   playing={playing}
   tempo={tempo}
   totalDuration={totalDuration}
-/>
+/>;
 ```
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `currentMeasure` | `number` | 0-based index of the current measure |
-| `currentTime` | `number` | Current playback position in seconds |
-| `onPause` | `() => void` | Called when pause is clicked |
-| `onPlay` | `() => void` | Called when play is clicked |
-| `onSeek` | `(time: number) => void` | Called when the progress bar is clicked |
-| `onStop` | `() => void` | Called when stop is clicked |
-| `onTempoChange` | `(tempo: number) => void` | Called when the tempo slider changes |
-| `playing` | `boolean` | Whether playback is active |
-| `tempo` | `number` | Current BPM (range: 40–240) |
-| `totalDuration` | `number` | Total duration in seconds |
+Every prop comes straight from [`usePlayback`](https://www.npmjs.com/package/@muse-player/core) — the component holds no playback state of its own.
 
-## Styling
+## Props
 
-This package uses [StyleX](https://stylexjs.com) instead of Tailwind CSS, so consumers do not need to install or configure Tailwind. All styles are compiled to atomic CSS at build time.
+| Prop | Type | Notes |
+|---|---|---|
+| `playing` | `boolean` | Drives the play/pause icon |
+| `currentTime` | `number` | Seconds |
+| `totalDuration` | `number` | Seconds |
+| `currentMeasure` | `number` | Measure readout (`M.12`) |
+| `tempo` | `number` | BPM |
+| `onPlay` / `onPause` / `onStop` | `() => void` | Transport controls |
+| `onSeek` | `(seconds: number) => void` | Click on the progress bar |
+| `onTempoChange` | `(bpm: number) => void` | Tempo slider |
 
-If your bundler does not automatically resolve CSS imports from `node_modules`, you can explicitly import the stylesheet:
+## Links
 
-```tsx
-import "@muse-player/component/style.css";
-```
-
-## Build
-
-```bash
-pnpm build
-```
-
-Built with Rslib (ESM, unbundled, DTS generation) + StyleX CLI for atomic CSS extraction.
-
-## Related Packages
-
-| Package | Description |
-|---------|-------------|
-| [`@muse-player/core`](../core) | React hooks for score loading, MIDI playback, note highlighting, and auto-scrolling |
-| [`@muse-player/server`](../server) | Node.js server-side MXL rendering via Verovio WASM |
-| [`@muse-player/cli`](../cli) | CLI tool for pre-rendering MXL files to static assets |
-| [`@muse-player/instruments`](../instruments) | Piano sample manifests and audio files |
+- [Demo](https://muse-player.pages.dev/demo) — the shipped controls in use · [Docs](https://muse-player.pages.dev/guide/start/getting-started) · [Repository](https://github.com/muse-player/muse-player)
 
 ## License
 
-[MIT](../../LICENSE)
+[MIT](../../LICENSE) © Trapar waves

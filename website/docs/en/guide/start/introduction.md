@@ -1,43 +1,58 @@
 ---
-description: Introduction to Muse Player — MXL/MusicXML score rendering and playback monorepo.
+description: Muse Player renders MXL to static SVG and MIDI on Node, then plays, highlights and auto-scrolls it in React.
 ---
 
 # Introduction
 
-Muse Player is a monorepo for rendering and playing back MXL/MusicXML sheet music in the browser. MXL files are rendered to SVG on the server side via [Verovio](https://www.verovio.org/) WASM, and the resulting static assets (SVG pages + MIDI data) are played back in the browser with realistic piano samples via [Tone.js](https://tonejs.github.io/).
+You give Muse Player an MXL file. It gives back SVG pages, a MIDI track and a timemap — static files you serve like images. In the browser, four React hooks play the score, highlight the sounding notes and follow the page.
+
+**Sheet music that plays itself, without parsing anything in the browser.**
 
 :::warning
-`@muse-player/core` **cannot** load or parse raw MXL/MusicXML files in the browser. All MXL files **must** be pre-rendered by `@muse-player/server` or the `muse-render` CLI first. The browser-side hooks only consume the pre-rendered static artifacts (manifest.json, data.json, SVG pages).
+`@muse-player/core` **cannot** load or parse raw MXL/MusicXML in the browser. Every score **must** be pre-rendered first by `@muse-player/server` or the `muse-render` CLI. The client only consumes the pre-rendered bundle: `manifest.json`, `data.json` and the SVG pages.
 :::
 
-## Why Muse Player
+## See it running
 
-- **React-native**. All functionality is exposed as composable React hooks and components. No imperative API to learn — just call hooks and render.
-- **Server-side rendering (required)**. Verovio rendering runs on Node.js — either at build time via the CLI, or on-the-fly via the server API. The browser receives lightweight SVG + MIDI static assets with zero runtime rendering cost. There is no client-side MXL parsing.
-- **Realistic audio**. Ships with a piano sample library (84 notes, C1 through B7) and an effects chain (compressor + reverb) for natural-sounding playback.
-- **Visual sync**. Notes are highlighted on the score in real time during playback, with left/right hand distinction via color coding.
-- **Modular packages**. Five focused packages — use only what you need, from the full player down to just the server renderer or CLI.
+- [Play the demo](/demo) — the Moonlight first movement, rendered once and played from static files.
+- [Home page](/) — Für Elise inline, with the install snippet and the architecture sketch.
+
+## Why it is shaped this way
+
+- **Engraving happens once, on Node.** Verovio is CPU work. Doing it at build time (CLI) or on demand (server API) keeps the client thin, deterministic and free of a rendering engine.
+- **The bundle is static.** One manifest, one JSON, a handful of SVGs. Any static host or CDN can serve it; there is nothing to parse and nothing to warm up.
+- **Hooks, not a black box.** Loading, transport, highlighting, auto-scroll and audio are separate hooks, so you can replace any single piece.
+- **Your audio.** The bundled piano sampler can be swapped for your own Tone.js sampler; the transport does not care what makes the sound.
+- **Five focused packages.** Take the whole player, or only the renderer, or only the CLI.
+
+## How it works
+
+1. **Pre-render (required)** — render an MXL file to static assets with `@muse-player/server` or `node packages/cli/...` / `npx muse-render`.
+2. **Load** — fetch `manifest.json` through `useScore`.
+3. **Render** — draw the SVG pages with `ScoreRenderer` (`fit="width"` scrolls, `fit="page"` fits the frame).
+4. **Play** — drive the MIDI track with `usePlayback`, optionally through `usePianoSampler`.
+5. **Sync** — add `useNoteHighlight` and `useAutoScroll`; click a note with `useNoteClick` to seek.
+
+The rating out of the bundle is deliberately boring: `midiBase64`, `timemap` (seconds), `elementAttributes` and SVG page strings. That is the whole contract.
 
 ## Packages
 
-| Package | Description |
-|---------|-------------|
-| `@muse-player/core` | React hooks for score loading, MIDI playback, note highlighting, and auto-scrolling |
-| `@muse-player/component` | UI components (PlaybackControls) styled with StyleX |
-| `@muse-player/server` | Node.js server-side MXL rendering via Verovio WASM |
-| `@muse-player/cli` | CLI tool for pre-rendering MXL files to static assets |
-| `@muse-player/instruments` | Piano sample manifests and audio file URLs |
+| Package | Role |
+|---|---|
+| `@muse-player/core` | React hooks plus `ScoreRenderer`; consumes the pre-rendered bundle |
+| `@muse-player/component` | `PlaybackControls`, styled with StyleX |
+| `@muse-player/server` | `renderScore(mxlBuffer, options?)` on Node via Verovio WASM |
+| `@muse-player/cli` | `muse-render` — the same renderer as a command |
+| `@muse-player/instruments` | Piano sample manifest and sample URLs |
 
-## How It Works
+## What people build with it
 
-1. **Pre-render (required)** — Convert an MXL file to static SVG + MIDI assets using `@muse-player/server` or the `muse-render` CLI. This step is mandatory; the browser cannot parse MXL files.
-2. **Load** — Serve the pre-rendered assets as static files, then load the manifest in your React app via the `useScore` hook.
-3. **Render** — Display the SVG score with the `ScoreRenderer` component.
-4. **Play** — Play the MIDI data with `usePlayback`, optionally using `usePianoSampler` for realistic piano audio.
-5. **Sync** — Enhance the experience with `useAutoScroll` and `useNoteHighlight`.
+- **Practice tools** — click a note to jump to that moment, loop a bar, slow the tempo.
+- **Teaching aids** — right hand blue, left hand red, pages turning with the music.
+- **Score readers** — render a library once, then serve pages like images.
 
-## Next Steps
+## Next steps
 
-- [Getting Started](/guide/start/getting-started) — install packages and render your first score.
-- [Architecture](/guide/start/architecture) — understand the monorepo layout and data flow.
-- [API Reference](/api/) — detailed documentation for every package, hook, and component.
+- [Getting started](/guide/start/getting-started) — install, render a score, wire the player.
+- [Architecture](/guide/start/architecture) — the data flow and package boundaries.
+- [API reference](/api/) — every hook, component and option.

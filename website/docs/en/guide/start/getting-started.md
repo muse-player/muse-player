@@ -1,8 +1,14 @@
 ---
-description: Install Muse Player packages, render your first MXL score, and integrate playback into a React app.
+description: Install Muse Player packages, pre-render an MXL score, and wire playback, highlighting and auto-scroll into a React app.
 ---
 
 # Getting Started
+
+Four steps: render the file on Node, load the bundle, play the MIDI, add the visuals. If you want to see the finished shape first, [play the demo](/demo) — it is this exact pipeline, served from static files.
+
+:::tip
+The demo renders two public-domain scores (`website/scores/`) once and ships the SVG/MIDI bundle with the site. No score is parsed at runtime.
+:::
 
 ## Prerequisites
 
@@ -153,6 +159,7 @@ The `PlaybackControls` component requires importing `@muse-player/component/styl
 
 ## Next Steps
 
+- [Demo](/demo) — the full player on the Moonlight first movement.
 - [Architecture](/guide/start/architecture) — understand the data flow and package responsibilities.
 - [API: Core](/api/core) — detailed hook signatures and return values.
 - [API: Server](/api/server) — programmatic server-side rendering.

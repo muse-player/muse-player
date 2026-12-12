@@ -1,8 +1,14 @@
 ---
-description: 安装 Muse Player 包，渲染你的第一份 MXL 乐谱，并将回放功能集成到 React 应用中。
+description: 安装 Muse Player 包，预渲染一份 MXL 乐谱，并在 React 里接上播放、高亮与自动翻页。
 ---
 
 # 快速开始
+
+四步：在 Node 上排版、加载产物、播放 MIDI、补上视觉同步。想先看成品，去[在线演示](/demo) —— 它走的就是这条链路，全部从静态文件播放。
+
+:::tip
+演示用的两首公版曲目（`website/scores/`）只排一次版，SVG 与 MIDI 产物随站点一起发布；运行时不解码任何乐谱。
+:::
 
 ## 前置条件
 
@@ -153,6 +159,7 @@ function App() {
 
 ## 下一步
 
+- [演示](/demo) —— 在《月光》第一乐章上跑完整播放器。
 - [架构](/guide/start/architecture) —— 了解数据流和包职责。
 - [API: Core](/api/core) —— 详细的 Hook 签名和返回值。
 - [API: Server](/api/server) —— 编程式服务端渲染。

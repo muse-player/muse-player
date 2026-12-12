@@ -1,84 +1,78 @@
 # Muse Player
 
-MXL/MusicXML score rendering and playback monorepo. Renders sheet music to SVG via Verovio and plays it back with realistic piano samples via Tone.js.
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![@muse-player/core](https://img.shields.io/npm/v/@muse-player/core.svg?label=%40muse-player%2Fcore)](https://www.npmjs.com/package/@muse-player/core)
+[![docs](https://img.shields.io/badge/docs-muse--player.pages.dev-8a4324)](https://muse-player.pages.dev)
+
+**Sheet music that plays itself.** Render MXL/MusicXML to static SVG pages and a MIDI track on Node, then play it in React with note highlighting and auto-scroll.
+
+- **Pre-rendered, not parsed.** Verovio runs once in Node; the browser receives pages that are already laid out, plus a timemap. No engraving engine ships to the client.
+- **Static bundle.** `manifest.json`, `data.json` and `page-N.svg` — serve them from any host or CDN.
+- **Hooks, not a black box.** Loading, transport, highlighting, auto-scroll and audio are separate hooks you can replace.
+
+[Play the demo](https://muse-player.pages.dev/demo) · [Read the docs](https://muse-player.pages.dev/guide/start/introduction)
+
+## Quick start
+
+Render a score (Node 18+):
+
+```bash
+npx muse-render score.mxl -o public/score
+```
+
+Play it (React 18+):
+
+```bash
+pnpm add @muse-player/core
+```
+
+```tsx
+const { loadResult, svg, midiBase64, timeMap } = useScore();
+const { play } = usePlayback(midiBase64, timeMap);
+// <ScoreRenderer containerRef={ref} fit="width" svg={svg} />
+```
 
 ## Packages
 
-| Package | Description |
-|---------|-------------|
-| [`@muse-player/core`](packages/core) | React hooks for score loading, MIDI playback, note highlighting, and auto-scrolling |
-| [`@muse-player/component`](packages/component) | UI components (PlaybackControls) styled with StyleX |
-| [`@muse-player/server`](packages/server) | Node.js server-side MXL rendering via Verovio WASM |
-| [`@muse-player/cli`](packages/cli) | CLI tool for pre-rendering MXL files to static assets |
-| [`@muse-player/instruments`](packages/instruments) | Piano sample manifests and audio files |
-
-## Apps
-
-| App | Description |
-|-----|-------------|
-| [`demo`](apps/demo) | React demo showcasing the full player with Tailwind CSS |
-
-## Quick Start
-
-```bash
-# Install dependencies
-pnpm install
-
-# Start the demo app in development mode
-pnpm dev
-
-# Build everything
-pnpm build
-
-# Build individual packages
-pnpm build:core
-pnpm build:demo
-```
+| Package | Role |
+|---|---|
+| [`@muse-player/core`](packages/core) | React hooks + `ScoreRenderer` |
+| [`@muse-player/component`](packages/component) | `PlaybackControls` (StyleX) |
+| [`@muse-player/server`](packages/server) | `renderScore()` on Node via Verovio WASM |
+| [`@muse-player/cli`](packages/cli) | `muse-render` command |
+| [`@muse-player/instruments`](packages/instruments) | Piano sample manifest + URLs |
 
 ## Architecture
 
 ```
-MXL file
-  ↓
-@muse-player/server (Verovio WASM)
-  ↓
-SVG pages + MIDI + timemap + element attributes
-  ↓
-@muse-player/core (React)
-  ├── useScore        — loads pre-rendered score data
-  ├── usePlayback     — MIDI playback via Tone.js
-  ├── usePianoSampler — loads piano samples for realistic audio
-  ├── useAutoScroll   — auto-scrolls during playback
-  ├── useNoteHighlight — highlights active notes on score
-  └── ScoreRenderer   — renders SVG pages
-
-@muse-player/component (React, StyleX)
-  └── PlaybackControls — play/pause/stop/seek/tempo UI
+score.mxl
+   │  @muse-player/server / muse-render (Node, Verovio WASM)
+   ▼
+manifest.json · data.json · page-N.svg        ← static, cacheable
+   │  @muse-player/core (browser, React)
+   ▼
+useScore → ScoreRenderer → usePlayback (+ usePianoSampler)
+             ▲                │
+     useNoteHighlight ──── timemap ──── useAutoScroll / useNoteClick
 ```
 
-## Rendering Scores
+**Hard constraint:** the browser cannot parse MXL. Every score must be pre-rendered — at build time, or on demand on your own server.
 
-Use `@muse-player/server` programmatically or the CLI to pre-render MXL files:
+## Working in this repo
 
 ```bash
-# Render an MXL file to static assets
-npx muse-render score.mxl -o output/
+pnpm install      # install
+pnpm dev          # demo app + watchers
+pnpm build        # all packages and apps
+pnpm lint         # eslint across workspaces
 ```
 
-This produces a directory containing `manifest.json`, `data.json`, and SVG page files that can be served statically and loaded by `@muse-player/core`.
+`apps/demo` wires the whole stack; the marketing site and docs live in `website/` (Rspress, deployed to Cloudflare Pages).
 
-## Tech Stack
+## Releases
 
-- **Rendering**: [Verovio](https://www.verovio.org/) WASM
-- **Audio**: [Tone.js](https://tonejs.github.io/) + [@tonejs/midi](https://github.com/Tonejs/midi)
-- **UI**: React 19 + Tailwind CSS + StyleX
-- **Build**: Rslib / Rsbuild + pnpm workspaces
-- **Language**: TypeScript
-
-## Releasing
-
-See [RELEASE.md](RELEASE.md) for the release process. npm publishing happens only via GitHub Actions — never publish from a local machine.
+See [RELEASE.md](RELEASE.md). npm publishing runs only through GitHub Actions — never `pnpm publish` from a machine.
 
 ## License
 
-[MIT](LICENSE) &copy; Trapar waves
+[MIT](LICENSE) © Trapar waves

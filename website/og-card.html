@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1200px;
+    height: 630px;
+    background: #f7f2e7;
+    color: #201c17;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 64px;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 600; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; background: #a4512c; display: grid; place-items: center; }
+  .play { width: 0; height: 0; border-left: 13px solid #fff8f0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; margin-left: 3px; }
+  h1 { font-size: 82px; line-height: 1.02; letter-spacing: -0.03em; font-weight: 600; max-width: 900px; }
+  .sub { font-family: ui-sans-serif, "Segoe UI", system-ui, sans-serif; font-size: 24px; line-height: 1.5; color: #6b6257; max-width: 780px; }
+  .install { font-family: ui-monospace, Consolas, monospace; font-size: 20px; color: #201c17; border-top: 1px solid #ded2bd; padding-top: 22px; }
+  .right { position: absolute; right: 64px; top: 64px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 18px; letter-spacing: 0.16em; text-transform: uppercase; color: #a4512c; }
+</style>
+</head>
+<body>
+  <div class="right">React · MusicXML · MIT</div>
+  <div class="brand"><span class="dot"><span class="play"></span></span>Muse Player</div>
+  <h1>Sheet music that plays itself.</h1>
+  <p class="sub">Render MXL to static SVG and MIDI on your server. Play, highlight and auto-scroll it in React.</p>
+  <p class="install">pnpm add @muse-player/core @muse-player/server</p>
+</body>
+</html>

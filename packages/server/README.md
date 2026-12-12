@@ -1,95 +1,64 @@
 # @muse-player/server
 
-[![npm version](https://img.shields.io/npm/v/@muse-player/server)](https://www.npmjs.com/package/@muse-player/server)
-[![license](https://img.shields.io/npm/l/@muse-player/server)](../../LICENSE)
+[![npm](https://img.shields.io/npm/v/@muse-player/server.svg)](https://www.npmjs.com/package/@muse-player/server)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 
-Node.js library for server-side MXL/MusicXML score rendering via [Verovio](https://www.verovio.org/) WASM.
+Render MXL/MusicXML to a static score bundle on Node, using Verovio compiled to WASM.
 
-## Installation
+Node-only: the browser never sees Verovio.
+
+## Install
 
 ```bash
 pnpm add @muse-player/server
 ```
 
-## Usage
+## Quick example
 
 ```ts
-import { renderScore } from "@muse-player/server";
 import { readFileSync } from "node:fs";
+import { renderScore } from "@muse-player/server";
 
 const buffer = readFileSync("score.mxl");
-const result = await renderScore(buffer);
+const result = await renderScore(buffer, { pageWidth: 1300, scale: 40 });
 
-console.log(result.svgPages);        // string[] — one SVG per page
-console.log(result.midiBase64);      // base64-encoded MIDI
-console.log(result.timemap);         // TimeMapEntry[] for note sync
-console.log(result.elementAttributes); // per-note XML attributes
-console.log(result.scoreData);       // { title, totalPages }
+// result.scoreData.title = "score" by default
+// result.svgPages        — one SVG string per page
+// result.midiBase64      — the MIDI track, base64
+// result.timemap         — TimeMapEntry[] (seconds)
+// result.elementAttributes — per-xml-id attributes used for highlighting
+```
+
+Write it out yourself, or let the [CLI](https://www.npmjs.com/package/@muse-player/cli) do it:
+
+```bash
+npx muse-render score.mxl -o public/score
 ```
 
 ## API
 
-### `renderScore(mxlBuffer, options?): Promise<ScoreRenderResult>`
+| Export | Signature |
+|---|---|
+| `renderScore` | `(mxlBuffer: ArrayBuffer \| Buffer, options?: RenderOptions) => Promise<ScoreRenderResult>` |
 
-Renders an MXL (compressed MusicXML) file to SVG pages, MIDI, and timemap data.
+`RenderOptions` extends Verovio options, including `pageWidth` (SVG units, default `1300`) and `scale` (default `40`).
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `mxlBuffer` | `ArrayBuffer \| Buffer` | The MXL file contents |
-| `options` | `RenderOptions` | Optional Verovio rendering options |
+`ScoreRenderResult`:
 
-Returns a `ScoreRenderResult` (re-exported from `@muse-player/core`):
+| Field | Type |
+|---|---|
+| `svgPages` | `string[]` |
+| `midiBase64` | `string` |
+| `timemap` | `TimeMapEntry[]` |
+| `elementAttributes` | `Record<string, Record<string, string>>` |
+| `scoreData` | `{ title: string; totalPages: number }` |
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `svgPages` | `string[]` | SVG markup for each page |
-| `midiBase64` | `string` | Base64-encoded MIDI data |
-| `timemap` | `TimeMapEntry[]` | Time-to-note mapping for synchronization |
-| `elementAttributes` | `Record<string, Record<string, string>>` | Per-note XML attributes (staff, voice, etc.) |
-| `scoreData` | `{ title: string; totalPages: number }` | Score metadata |
+The toolkit is cached at module level, so repeated renders in one process reuse the same Verovio instance.
 
-### `RenderOptions`
+## Links
 
-Extends Verovio's `VerovioOptions`. Default options:
-
-```ts
-{
-  adjustPageHeight: true,
-  breaks: "auto",
-  font: "Leipzig",
-  footer: "none",
-  header: "none",
-  pageWidth: 1300,
-  scale: 40,
-}
-```
-
-## How It Works
-
-1. Loads the Verovio WASM module (cached after first call)
-2. Parses the MXL zip buffer via `toolkit.loadZipDataBuffer()`
-3. Renders each page to SVG via `toolkit.renderToSVG(page)`
-4. Extracts MIDI via `toolkit.renderToMIDI()`
-5. Generates a timemap with `toolkit.renderToTimemap({ includeMeasures: true })`
-6. Collects per-note element attributes from the timemap
-
-## Build
-
-```bash
-pnpm build
-```
-
-Built with Rslib (ESM, unbundled, DTS generation, Node target).
-
-## Related Packages
-
-| Package | Description |
-|---------|-------------|
-| [`@muse-player/core`](../core) | React hooks for score loading, MIDI playback, note highlighting, and auto-scrolling |
-| [`@muse-player/component`](../component) | UI components (PlaybackControls) styled with StyleX |
-| [`@muse-player/cli`](../cli) | CLI tool for pre-rendering MXL files to static assets |
-| [`@muse-player/instruments`](../instruments) | Piano sample manifests and audio files |
+- [Demo](https://muse-player.pages.dev/demo) · [Docs](https://muse-player.pages.dev/guide/start/getting-started) · [Repository](https://github.com/muse-player/muse-player)
 
 ## License
 
-[MIT](../../LICENSE)
+[MIT](../../LICENSE) © Trapar waves

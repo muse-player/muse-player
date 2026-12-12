@@ -1,73 +1,44 @@
 # @muse-player/cli
 
-[![npm version](https://img.shields.io/npm/v/@muse-player/cli)](https://www.npmjs.com/package/@muse-player/cli)
-[![license](https://img.shields.io/npm/l/@muse-player/cli)](../../LICENSE)
+[![npm](https://img.shields.io/npm/v/@muse-player/cli.svg)](https://www.npmjs.com/package/@muse-player/cli)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 
-CLI tool for pre-rendering MXL/MusicXML scores to static assets via `@muse-player/server`.
-
-## Installation
-
-```bash
-pnpm add -g @muse-player/cli
-```
-
-Or run directly with npx:
-
-```bash
-npx muse-render score.mxl
-```
+Pre-render an MXL file to the static bundle that [`@muse-player/core`](https://www.npmjs.com/package/@muse-player/core) plays: `manifest.json`, `data.json` and one SVG per page.
 
 ## Usage
 
 ```bash
-muse-render <input.mxl> [options]
+npx muse-render score.mxl -o public/score
 ```
 
-### Options
-
-| Flag | Description | Default |
-|------|-------------|---------|
-| `-o, --output <dir>` | Output directory | `<input-name>.rendered/` |
-| `--pageWidth <number>` | Page width in SVG units | `1300` |
-| `--scale <number>` | Scale factor | `40` |
-| `-h, --help` | Show help | |
-
-### Example
-
-```bash
-muse-render symphony.mxl -o public/symphony/
-```
-
-This produces:
+Output:
 
 ```
-public/symphony/
-  manifest.json    — score metadata + file references
-  data.json        — MIDI, timemap, element attributes
-  page-1.svg       — first page SVG
-  page-2.svg       — second page SVG
+public/score/
+  manifest.json   # feed this URL to useScore()
+  data.json       # midiBase64, timemap, elementAttributes
+  page-1.svg
+  page-2.svg
   ...
 ```
 
-The output directory can be served statically and loaded by `@muse-player/core`'s `useScore().loadResult()` hook via the `manifest.json` URL.
+Without `-o`, the bundle lands in `<input-name>.rendered/` next to the input file.
 
-## Build
+## Options
 
-```bash
-pnpm build
-```
+| Flag | Default | Meaning |
+|---|---|---|
+| `-o, --output <dir>` | `<name>.rendered/` | Output directory |
+| `--pageWidth <number>` | `1300` | Page width in SVG units |
+| `--scale <number>` | `40` | Verovio scale factor |
+| `-h, --help` | — | Print usage |
 
-Built with Rslib (ESM, bundled, Node target).
+Rendering runs in Node through `@muse-player/server` (Verovio WASM), so this never ships to the browser.
 
-## Related Packages
+## Links
 
-| Package | Description |
-|---------|-------------|
-| [`@muse-player/core`](../core) | React hooks for score loading, MIDI playback, note highlighting, and auto-scrolling |
-| [`@muse-player/component`](../component) | UI components (PlaybackControls) styled with StyleX |
-| [`@muse-player/server`](../server) | Node.js server-side MXL rendering via Verovio WASM |
-| [`@muse-player/instruments`](../instruments) | Piano sample manifests and audio files |
+- [Demo](https://muse-player.pages.dev/demo) · [Docs](https://muse-player.pages.dev/guide/start/getting-started) · [Repository](https://github.com/muse-player/muse-player)
 
 ## License
 
-[MIT](../../LICENSE)
+[MIT](../../LICENSE) © Trapar waves

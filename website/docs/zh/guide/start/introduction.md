@@ -1,43 +1,58 @@
 ---
-description: Muse Player 介绍 —— MXL/MusicXML 乐谱渲染与回放 monorepo。
+description: Muse Player 在 Node 上把 MXL 排成静态 SVG 与 MIDI，再在 React 里播放、高亮与自动翻页。
 ---
 
 # 介绍
 
-Muse Player 是一个用于在浏览器中渲染和回放 MXL/MusicXML 乐谱的 monorepo。MXL 文件通过 [Verovio](https://www.verovio.org/) WASM 在服务端渲染为 SVG，生成的静态资源（SVG 页面 + MIDI 数据）在浏览器中通过 [Tone.js](https://tonejs.github.io/) 使用逼真的钢琴采样进行回放。
+给它一份 MXL，它给你若干 SVG 页、一条 MIDI 轨和一份时间表 —— 都是像图片一样可以直接托管的静态文件。在浏览器里，几个 React Hook 负责播放、高亮正在发声的音符，并让页面跟着音乐走。
+
+**会自己演奏的乐谱，浏览器不解码任何乐谱。**
 
 :::warning
-`@muse-player/core` **无法**在浏览器中加载或解析原始 MXL/MusicXML 文件。所有 MXL 文件**必须**先由 `@muse-player/server` 或 `muse-render` CLI 进行预渲染。浏览器端的 Hooks 仅消费预渲染后的静态产物（manifest.json、data.json、SVG 页面）。
+`@muse-player/core` **无法**在浏览器中加载或解析原始 MXL/MusicXML。每份乐谱都**必须**先由 `@muse-player/server` 或 `muse-render` CLI 预渲染。客户端只消费预渲染产物：`manifest.json`、`data.json` 和 SVG 页面。
 :::
 
-## 为什么选择 Muse Player
+## 先看它演奏
 
-- **React 原生**。所有功能都以可组合的 React Hooks 和组件形式暴露。无需学习命令式 API —— 只需调用 Hooks 并渲染即可。
-- **服务端渲染（必需）**。Verovio 渲染在 Node.js 上运行 —— 可通过 CLI 在构建时完成，或通过服务端 API 动态完成。浏览器接收轻量级的 SVG + MIDI 静态资源，零运行时渲染开销。没有客户端 MXL 解析。
-- **逼真音色**。内置钢琴采样库（84 个音符，C1 至 B7）和效果链（压缩器 + 混响），实现自然的回放效果。
-- **可视化同步**。播放时实时在乐谱上高亮活跃音符，通过颜色编码区分左右手。
-- **模块化包**。五个专注的包 —— 按需使用，从完整播放器到仅使用服务端渲染器或 CLI。
+- [在线演示](/demo) —— 《月光》第一乐章，只排一次版，之后全部从静态文件播放。
+- [首页](/) —— 《致爱丽丝》直接内嵌，附带安装片段与架构示意。
 
-## 包列表
+## 为什么是这个形状
 
-| 包 | 描述 |
-|---|------|
-| `@muse-player/core` | React Hooks，覆盖乐谱加载、MIDI 回放、音符高亮和自动滚动 |
-| `@muse-player/component` | UI 组件（PlaybackControls），使用 StyleX 样式化 |
-| `@muse-player/server` | Node.js 服务端 MXL 渲染，基于 Verovio WASM |
-| `@muse-player/cli` | CLI 工具，用于将 MXL 文件预渲染为静态资源 |
-| `@muse-player/instruments` | 钢琴采样清单和音频文件 URL |
+- **排版只做一次，在 Node 上。** Verovio 是 CPU 活。构建时（CLI）或按需（server API）做掉，客户端就薄、确定，且不背渲染引擎。
+- **产物是静态的。** 一份 manifest、一份 JSON、几张 SVG。任何静态托管或 CDN 都能服务；没有东西要解析，也没有东西要预热。
+- **Hook 而非黑盒。** 加载、走带、高亮、滚动、音频各自独立，哪一环不合用就换哪一环。
+- **音源归你。** 内置钢琴采样可以换成你自己的 Tone.js sampler，走带逻辑不关心声音由谁发出。
+- **五个专注的包。** 要整个播放器，或只要渲染器，或只要 CLI，都行。
 
 ## 工作流程
 
-1. **预渲染（必需）**：使用 `@muse-player/server` 或 `muse-render` CLI 将 MXL 文件转换为静态 SVG + MIDI 资源。此步骤为必需；浏览器无法解析 MXL 文件。
-2. **加载**：将预渲染的资源作为静态文件部署，然后通过 `useScore` Hook 在 React 应用中加载 manifest。
-3. **渲染**：使用 `ScoreRenderer` 组件渲染 SVG 乐谱。
-4. **播放**：使用 `usePlayback` 回放 MIDI 数据，可选配合 `usePianoSampler` 获得逼真钢琴音色。
-5. **同步**：使用 `useAutoScroll` 和 `useNoteHighlight` 增强体验。
+1. **预渲染（必需）** —— 用 `@muse-player/server` 或 `npx muse-render` 把 MXL 排成静态产物。
+2. **加载** —— 通过 `useScore` 拉取 `manifest.json`。
+3. **渲染** —— 用 `ScoreRenderer` 画出 SVG 页面（`fit="width"` 纵向滚动，`fit="page"` 整页适配）。
+4. **播放** —— 用 `usePlayback` 驱动 MIDI 轨，可选经 `usePianoSampler` 发声。
+5. **同步** —— 加 `useNoteHighlight` 与 `useAutoScroll`；用 `useNoteClick` 点击音符跳转。
+
+产物刻意保持朴素：`midiBase64`、`timemap`（秒）、`elementAttributes` 与 SVG 页面字符串。这就是全部契约。
+
+## 包列表
+
+| 包 | 职责 |
+|---|---|
+| `@muse-player/core` | React Hooks 与 `ScoreRenderer`，消费预渲染产物 |
+| `@muse-player/component` | `PlaybackControls`，使用 StyleX 样式 |
+| `@muse-player/server` | Node 端 `renderScore(mxlBuffer, options?)`，基于 Verovio WASM |
+| `@muse-player/cli` | `muse-render` —— 同一个渲染器的命令行形态 |
+| `@muse-player/instruments` | 钢琴采样清单与采样地址 |
+
+## 可以用它做什么
+
+- **练琴工具** —— 点音符跳到那一刻，循环一小节，放慢速度。
+- **教学辅助** —— 右手蓝、左手红，翻页跟着音乐走。
+- **乐谱阅读器** —— 曲库一次性排好，之后页面像图片一样分发。
 
 ## 下一步
 
-- [快速开始](/guide/start/getting-started) —— 安装包并渲染你的第一份乐谱。
-- [架构](/guide/start/architecture) —— 了解 monorepo 布局和数据流。
-- [API 参考](/api/) —— 每个包、Hook 和组件的详细文档。
+- [快速开始](/guide/start/getting-started) —— 安装、渲染一份乐谱、接上播放器。
+- [架构](/guide/start/architecture) —— 数据流与包的边界。
+- [API 参考](/api/) —— 每个 Hook、组件与选项。

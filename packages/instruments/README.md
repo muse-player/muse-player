@@ -1,66 +1,49 @@
 # @muse-player/instruments
 
-[![npm version](https://img.shields.io/npm/v/@muse-player/instruments)](https://www.npmjs.com/package/@muse-player/instruments)
-[![license](https://img.shields.io/npm/l/@muse-player/instruments)](../../LICENSE)
+[![npm](https://img.shields.io/npm/v/@muse-player/instruments.svg)](https://www.npmjs.com/package/@muse-player/instruments)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 
-Piano sample manifests and audio files for Muse Player.
+Piano sample manifest (84 notes, C1–B7) and URL helpers for [`usePianoSampler`](https://www.npmjs.com/package/@muse-player/core).
 
-Provides a mapping from note names to MP3 sample URLs, used by `@muse-player/core`'s `usePianoSampler` hook for realistic piano playback via Tone.js.
+Ships raw TypeScript, no build step, no runtime dependencies.
 
-## Installation
+## Install
 
 ```bash
 pnpm add @muse-player/instruments
 ```
 
-## Usage
+## API
 
-```ts
-import { getPianoSampleUrls, PIANO_MANIFEST, PIANO_CDN_URL } from "@muse-player/instruments";
+| Export | Type | Meaning |
+|---|---|---|
+| `PIANO_MANIFEST` | `Record<string, string>` | Note name → sample file name (`A1` … `C8`) |
+| `getPianoSampleUrls(baseUrl?)` | `Record<string, string>` | Note name → full URL, keyed for `Tone.Sampler` |
+| `PIANO_CDN_URL` | `string` | Default sample host (tonejs-instruments piano) |
 
-// Get URLs from the default CDN (nbrosowsky/tonejs-instruments)
-const urls = getPianoSampleUrls();
-// => { "C4": "https://...piano/C4.mp3", "D4": "https://...piano/D4.mp3", ... }
+## Quick example
 
-// Use a custom base URL (e.g., locally served samples)
-const localUrls = getPianoSampleUrls("/piano/");
-// => { "C4": "/piano/C4.mp3", "D4": "/piano/D4.mp3", ... }
+```tsx
+import { usePianoSampler } from "@muse-player/core";
 
-// Access the raw manifest (note name → filename mapping)
-console.log(PIANO_MANIFEST["C4"]); // "C4.mp3"
+// Three anchors sound immediately; the rest fill in while the first notes play.
+const sampler = usePianoSampler({
+  anchors: ["C2", "C4", "C6"],
+  fillAnchors: ["A2", "E3", "A3", "B3", "C5", "E5", "A5", "C7"],
+  lazy: true,
+});
 ```
 
-## Exports
+Omit `anchors` to load the entire set. Point `baseUrl` at your own CDN to self-host the files.
 
-| Export | Type | Description |
-|--------|------|-------------|
-| `PIANO_MANIFEST` | `Record<string, string>` | Note name to filename mapping (e.g., `"C#4" → "Cs4.mp3"`) |
-| `PIANO_CDN_URL` | `string` | Default CDN base URL for samples |
-| `getPianoSampleUrls(baseUrl?)` | `Record<string, string>` | Returns full URLs for all piano samples |
+## Self-hosting the samples
 
-## Samples
+`pnpm --filter @muse-player/instruments download:piano` re-downloads the sample set from the source CDN into `samples/piano/` (needs network). The files are not part of the published package payload by default — copy the ones you want to your static host.
 
-84 piano samples covering C1–G#7 (full playable piano range) as MP3 files in `samples/piano/`. Source: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments).
+## Links
 
-## Download Script
-
-To re-download samples from the source CDN:
-
-```bash
-pnpm download:piano
-```
-
-This downloads all 84 MP3 files to `samples/piano/` and regenerates `src/piano-manifest.ts`.
-
-## Related Packages
-
-| Package | Description |
-|---------|-------------|
-| [`@muse-player/core`](../core) | React hooks for score loading, MIDI playback, note highlighting, and auto-scrolling |
-| [`@muse-player/component`](../component) | UI components (PlaybackControls) styled with StyleX |
-| [`@muse-player/server`](../server) | Node.js server-side MXL rendering via Verovio WASM |
-| [`@muse-player/cli`](../cli) | CLI tool for pre-rendering MXL files to static assets |
+- [Demo](https://muse-player.pages.dev/demo) · [Docs](https://muse-player.pages.dev/guide/start/getting-started) · [Repository](https://github.com/muse-player/muse-player)
 
 ## License
 
-[MIT](../../LICENSE)
+[MIT](../../LICENSE) © Trapar waves
