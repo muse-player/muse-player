@@ -1,5 +1,10 @@
 [
   {
+    "text": "Demo",
+    "link": "/demo",
+    "activeMatch": "/demo"
+  },
+  {
     "text": "Guide",
     "link": "/guide/start/introduction",
     "activeMatch": "/guide/"

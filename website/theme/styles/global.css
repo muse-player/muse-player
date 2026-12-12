@@ -1,0 +1,455 @@
+/* Paper-editorial palette. Overrides Rspress brand tokens and adds page styles. */
+:root {
+  --mp-accent: #a4512c;
+  --mp-card: #fffdf8;
+  --mp-ink: #201c17;
+  --mp-line: #ded2bd;
+  --mp-muted: #6b6257;
+  --mp-paper: #f7f2e7;
+  --rp-c-brand: #a4512c;
+  --rp-c-brand-dark: #8a4324;
+  --rp-c-brand-darker: #73381e;
+  --rp-c-brand-light: #c26a42;
+  --rp-c-brand-lighter: #e2a07f;
+}
+
+html[data-theme="dark"],
+html.dark {
+  --mp-accent: #d68057;
+  --mp-card: #1b1815;
+  --mp-ink: #efe9de;
+  --mp-line: #332d26;
+  --mp-muted: #a99f92;
+  --mp-paper: #141210;
+  --rp-c-brand: #d68057;
+  --rp-c-brand-dark: #c26a42;
+  --rp-c-brand-light: #e2a07f;
+}
+
+html,
+body {
+  background: var(--mp-paper);
+  color: var(--mp-ink);
+}
+
+.mp-home {
+  margin: 0 auto;
+  max-width: 1080px;
+  padding: 56px 24px 64px;
+}
+
+.mp-hero {
+  align-items: center;
+  display: grid;
+  gap: 48px;
+  grid-template-columns: 1.05fr 0.95fr;
+}
+
+@media (max-width: 940px) {
+  .mp-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mp-eyebrow {
+  color: var(--mp-muted);
+  font-size: 12px;
+  font-variant: small-caps;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mp-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 14px 0 0;
+  text-wrap: balance;
+}
+
+.mp-lede {
+  color: var(--mp-muted);
+  font-size: 17px;
+  line-height: 1.62;
+  margin: 18px 0 0;
+  max-width: 46ch;
+}
+
+.mp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.mp-btn {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 8px;
+  padding: 10px 18px;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mp-btn--primary {
+  background: var(--mp-accent);
+  color: #fff8f0;
+}
+
+.mp-btn--primary:hover {
+  background: #8a4324;
+  color: #fff8f0;
+}
+
+.mp-btn--ghost {
+  border-color: var(--mp-line);
+  color: var(--mp-ink);
+}
+
+.mp-btn--ghost:hover {
+  border-color: var(--mp-accent);
+  color: var(--mp-accent);
+}
+
+.mp-install {
+  align-items: center;
+  background: var(--mp-card);
+  border: 1px solid var(--mp-line);
+  border-radius: 8px;
+  display: inline-flex;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 10px 14px;
+}
+
+.mp-install-label {
+  color: var(--mp-muted);
+  font-size: 11px;
+  font-family: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mp-player {
+  background: var(--mp-card);
+  border: 1px solid var(--mp-line);
+  border-radius: 14px;
+  box-shadow: 0 24px 48px -30px rgb(32 28 23 / 45%);
+  overflow: hidden;
+}
+
+.mp-player-head {
+  align-items: baseline;
+  border-bottom: 1px solid var(--mp-line);
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.mp-player-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mp-player-meta {
+  color: var(--mp-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mp-player-frame {
+  background: #fff;
+  height: 380px;
+  overflow: hidden;
+  position: relative;
+}
+
+.mp-player-frame--wide {
+  height: min(70vh, 640px);
+}
+
+.mp-player-bar {
+  align-items: center;
+  border-top: 1px solid var(--mp-line);
+  display: flex;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.mp-player-button {
+  align-items: center;
+  background: var(--mp-accent);
+  border: none;
+  border-radius: 999px;
+  color: #fff8f0;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 13px;
+  height: 34px;
+  justify-content: center;
+  min-width: 34px;
+  padding: 0 12px;
+}
+
+.mp-player-button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.mp-range {
+  accent-color: var(--mp-accent);
+  flex: 1;
+  min-width: 80px;
+}
+
+.mp-player-time {
+  color: var(--mp-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.mp-page-nav {
+  align-items: center;
+  color: var(--mp-muted);
+  display: flex;
+  font-size: 12px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.mp-page-nav button {
+  background: none;
+  border: 1px solid var(--mp-line);
+  border-radius: 6px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  height: 24px;
+  width: 24px;
+}
+
+.mp-page-nav button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.mp-caption {
+  color: var(--mp-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 10px 2px 0;
+}
+
+.mp-section {
+  border-top: 1px solid var(--mp-line);
+  margin-top: 72px;
+  padding-top: 40px;
+}
+
+.mp-section--plain {
+  border-top: none;
+}
+
+.mp-kicker {
+  color: var(--mp-accent);
+  font-size: 11px;
+  font-variant: small-caps;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mp-h2 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin: 8px 0 0;
+  max-width: 26ch;
+}
+
+.mp-body {
+  color: var(--mp-muted);
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 14px 0 0;
+  max-width: 64ch;
+}
+
+.mp-note {
+  border-left: 2px solid var(--mp-accent);
+  color: var(--mp-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 18px;
+  max-width: 62ch;
+  padding-left: 14px;
+}
+
+.mp-code {
+  background: #1f1b16;
+  border-radius: 10px;
+  color: #f4ede1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 22px 0 0;
+  overflow-x: auto;
+  padding: 18px 20px;
+  white-space: pre;
+}
+
+.mp-flow {
+  align-items: stretch;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 24px;
+}
+
+@media (max-width: 860px) {
+  .mp-flow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mp-flow-step {
+  background: var(--mp-card);
+  border: 1px solid var(--mp-line);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.mp-flow-step h4 {
+  font-size: 13px;
+  margin: 0;
+}
+
+.mp-flow-step p {
+  color: var(--mp-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 6px 0 0;
+}
+
+.mp-why {
+  display: grid;
+  gap: 26px 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 26px;
+}
+
+@media (max-width: 760px) {
+  .mp-why {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mp-why h4 {
+  font-size: 14px;
+  margin: 0;
+}
+
+.mp-why p {
+  color: var(--mp-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+
+.mp-cards {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 24px;
+}
+
+@media (max-width: 860px) {
+  .mp-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mp-card {
+  background: var(--mp-card);
+  border: 1px solid var(--mp-line);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.mp-card h4 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 16px;
+  margin: 0;
+}
+
+.mp-card p {
+  color: var(--mp-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+
+.mp-faq {
+  margin-top: 18px;
+}
+
+.mp-faq details {
+  border-bottom: 1px solid var(--mp-line);
+  padding: 14px 0;
+}
+
+.mp-faq summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mp-faq p {
+  color: var(--mp-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 10px 0 0;
+  max-width: 70ch;
+}
+
+.mp-footer {
+  border-top: 1px solid var(--mp-line);
+  color: var(--mp-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 6px 18px;
+  justify-content: space-between;
+  margin-top: 64px;
+  padding-top: 20px;
+}
+
+.mp-demo-head {
+  margin-bottom: 24px;
+}
+
+.mp-demo-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 8px 0 0;
+}
+
+.mp-shell {
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 40px 24px 64px;
+}

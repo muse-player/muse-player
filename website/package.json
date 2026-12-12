@@ -10,6 +10,8 @@
     "preview": "rspress preview"
   },
   "dependencies": {
+    "@muse-player/component": "workspace:*",
+    "@muse-player/core": "workspace:*",
     "@rspress/core": "^2.2.0"
   },
   "devDependencies": {

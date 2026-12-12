@@ -3,7 +3,8 @@ import path from "node:path";
 
 export default defineConfig({
   description: "MXL/MusicXML score rendering and playback with React hooks.",
-  icon: "/rspress-icon.png",
+  globalStyles: path.join(__dirname, "theme/styles/global.css"),
+  icon: "/muse-icon.svg",
   lang: "en",
   locales: [
     {
@@ -20,14 +21,14 @@ export default defineConfig({
     },
   ],
   logo: {
-    dark: "/rspress-dark-logo.png",
-    light: "/rspress-light-logo.png",
+    dark: "/muse-logo-dark.svg",
+    light: "/muse-logo-light.svg",
   },
   root: path.join(__dirname, "docs"),
   themeConfig: {
     socialLinks: [
       {
-        content: "https://github.com/nicholasXu/mxl-player",
+        content: "https://github.com/muse-player/muse-player",
         icon: "github",
         mode: "link",
       },

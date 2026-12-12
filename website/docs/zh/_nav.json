@@ -1,5 +1,10 @@
 [
   {
+    "text": "演示",
+    "link": "/demo",
+    "activeMatch": "/demo"
+  },
+  {
     "text": "指南",
     "link": "/guide/start/introduction",
     "activeMatch": "/guide/"

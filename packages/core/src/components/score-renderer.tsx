@@ -2,29 +2,81 @@ import { useMemo } from "react";
 
 interface ScoreRendererProperties {
   containerRef: React.RefObject<HTMLDivElement | null>;
+  /**
+   * `"page"` fits a whole page in frame; `"width"` fits page width and scrolls vertically.
+  */
+  fit?: "page" | "width";
   svg: string;
 }
 
-export function ScoreRenderer({ containerRef, svg }: ScoreRendererProperties) {
-  const responsiveSvg = useMemo(() => makeSvgResponsive(svg), [svg]);
+/**
+ * Renders one SVG page. Layout is inline so consumers do not need Tailwind:
+ * the score frame is the size of its parent, and overflow is handled here.
+ */
+export function ScoreRenderer({ containerRef, fit = "page", svg }: ScoreRendererProperties) {
+  const responsiveSvg = useMemo(() => makeSvgResponsive(svg, fit), [fit, svg]);
+
+  if (fit === "width") {
+    return (
+      <div
+        ref={containerRef}
+        style={{
+          background: "#fff",
+          height: "100%",
+          overflowX: "hidden",
+          overflowY: "auto",
+          width: "100%",
+        }}
+      >
+        <div style={{ padding: 16, position: "relative", width: "100%" }}>
+          <div
+            // eslint-disable-next-line react/dom-no-dangerously-set-innerhtml
+            dangerouslySetInnerHTML={{ __html: responsiveSvg }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
-      className="flex flex-1 items-center justify-center overflow-hidden bg-white"
       ref={containerRef}
+      style={{
+        alignItems: "center",
+        background: "#fff",
+        display: "flex",
+        flex: 1,
+        height: "100%",
+        justifyContent: "center",
+        minHeight: 0,
+        overflow: "hidden",
+        width: "100%",
+      }}
     >
-      <div className="relative h-full w-full p-4">
+      <div style={{
+        height: "100%",
+        padding: 16,
+        position: "relative",
+        width: "100%",
+      }}
+      >
         <div
-          className="flex h-full w-full items-center justify-center"
           // eslint-disable-next-line react/dom-no-dangerously-set-innerhtml
           dangerouslySetInnerHTML={{ __html: responsiveSvg }}
+          style={{
+            alignItems: "center",
+            display: "flex",
+            height: "100%",
+            justifyContent: "center",
+            width: "100%",
+          }}
         />
       </div>
     </div>
   );
 }
 
-function makeSvgResponsive(svgString: string): string {
+function makeSvgResponsive(svgString: string, fit: "page" | "width"): string {
   const widthMatch = svgString.match(/width="(\d+(?:\.\d+)?)px?"/);
   const heightMatch = svgString.match(/height="(\d+(?:\.\d+)?)px?"/);
   if (!widthMatch || !heightMatch) {
@@ -38,9 +90,16 @@ function makeSvgResponsive(svgString: string): string {
 
   let result = svgString;
   result = result.replace(/width="\d+(?:\.\d+)?px?"/, "width=\"100%\"");
-  result = result.replace(/height="\d+(?:\.\d+)?px?"/, "height=\"100%\"");
+  // A callback keeps the replacement non-static without tripping unsafe-replacement linting.
+  const heightReplacement = fit === "width"
+    ? ""
+    : "height=\"100%\"";
+  result = result.replace(/height="\d+(?:\.\d+)?px?"/, () => heightReplacement);
   result = result.replace(/(<svg\b)/, (_, tag) => {
-    return `${tag} viewBox="0 0 ${String(w)} ${String(h)}" preserveAspectRatio="xMidYMid meet"`;
+    const ratio = fit === "width"
+      ? "xMidYMin meet"
+      : "xMidYMid meet";
+    return `${tag} viewBox="0 0 ${String(w)} ${String(h)}" preserveAspectRatio="${ratio}"`;
   });
   return result;
 }
