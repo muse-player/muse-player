@@ -40,6 +40,7 @@ export function usePlayback(
   const lastNotifiedNotesReference = useRef<string[]>([]);
   const measureIndexReference = useRef(new Map<string, number>());
   const measureStartsReference = useRef<number[]>([]);
+  const pendingSeekReference = useRef<null | number>(null);
 
   // Parse MIDI when midiBase64 changes
   useEffect(() => {
@@ -134,41 +135,23 @@ export function usePlayback(
     // Create tracking loop (only once)
     if (loopReference.current)
       return;
-    const activeNotes = new Set<string>();
     const loop = new Tone.Loop(() => {
-      const transport = Tone.getTransport();
-      const now = transport.seconds;
+      const now = Tone.getTransport().seconds;
       setCurrentTime(now);
 
-      const tm = timeMapReference.current;
-      if (tm.length > 0) {
-        const ms = now * 1000;
-        let measureId = "";
-        let measure = 0;
-        // Track active notes by processing timeMap entries up to current time
-        activeNotes.clear();
-        for (const element of tm) {
-          if (element.tstamp > ms) {
-            break;
-          }
-
-          const onIds = element.on ?? [];
-          const offIds = element.off ?? [];
-          for (const id of onIds) activeNotes.add(id);
-          for (const id of offIds) activeNotes.delete(id);
-          if (!element.measureOn) {
-            continue;
-          }
-
-          measureId = element.measureOn;
-          measure = measureIndexReference.current.get(element.measureOn) ?? measure;
-        }
-        setCurrentMeasure(measure);
-        setCurrentMeasureId(measureId);
+      const timeMap = timeMapReference.current;
+      if (timeMap.length > 0) {
+        const state = resolveTimelineState(
+          timeMap,
+          measureIndexReference.current,
+          now * 1000,
+        );
+        setCurrentMeasure(state.measure);
+        setCurrentMeasureId(state.measureId);
 
         // Notify whenever the active set changes; keep the last highlight
-        // box during rests (empty set) and let stop()/seek() clear it.
-        const notesArray = [...activeNotes];
+        // box during rests (empty set) and let stop() clear it.
+        const notesArray = state.notes;
         const previous = lastNotifiedNotesReference.current;
         const hasChanged = notesArray.length !== previous.length || notesArray.some(id => !previous.includes(id));
         if (hasChanged && notesArray.length > 0) {
@@ -191,6 +174,13 @@ export function usePlayback(
 
     await Tone.start();
     Tone.getTransport().bpm.value = tempo;
+
+    // A seek issued before the audio context existed is applied here, so the
+    // transport starts where the user clicked instead of at 0.
+    if (pendingSeekReference.current !== null) {
+      Tone.getTransport().seconds = pendingSeekReference.current;
+      pendingSeekReference.current = null;
+    }
 
     if (instrument?.sampler) {
       // Use provided Tone.Sampler with real piano samples
@@ -235,10 +225,11 @@ export function usePlayback(
 
   const stop = useCallback(() => {
     const Tone = toneReference.current;
-    if (!Tone)
-      return;
-    Tone.getTransport().stop();
-    Tone.getTransport().seconds = 0;
+    if (Tone) {
+      Tone.getTransport().stop();
+      Tone.getTransport().seconds = 0;
+    }
+    pendingSeekReference.current = null;
     setPlaying(false);
     setCurrentTime(0);
     setCurrentMeasure(0);
@@ -249,12 +240,23 @@ export function usePlayback(
 
   const seek = useCallback((timeInSeconds: number) => {
     const Tone = toneReference.current;
-    if (!Tone)
-      return;
-    Tone.getTransport().seconds = timeInSeconds;
+    if (Tone) {
+      Tone.getTransport().seconds = timeInSeconds;
+    }
+    else {
+      // Audio not initialized yet: keep the target for the first play().
+      pendingSeekReference.current = timeInSeconds;
+    }
     setCurrentTime(timeInSeconds);
-    lastNotifiedNotesReference.current = [];
-    onNotesUpdateReference.current?.([]);
+    const state = resolveTimelineState(
+      timeMapReference.current,
+      measureIndexReference.current,
+      timeInSeconds * 1000,
+    );
+    setCurrentMeasure(state.measure);
+    setCurrentMeasureId(state.measureId);
+    lastNotifiedNotesReference.current = state.notes;
+    onNotesUpdateReference.current?.(state.notes);
   }, []);
 
   const seekToMeasure = useCallback((measureIndex: number) => {
@@ -298,5 +300,36 @@ export function usePlayback(
     tempo,
     totalDuration,
     updateTempo,
+  };
+}
+
+function resolveTimelineState(
+  timeMap: TimeMapEntry[],
+  measureIndexById: Map<string, number>,
+  millisec: number,
+): { measure: number; measureId: string; notes: string[] } {
+  const activeNotes = new Set<string>();
+  let measure = 0;
+  let measureId = "";
+  for (const element of timeMap) {
+    if (element.tstamp > millisec)
+      break;
+    if (element.on) {
+      for (const id of element.on)
+        activeNotes.add(id);
+    }
+    if (element.off) {
+      for (const id of element.off)
+        activeNotes.delete(id);
+    }
+    if (!element.measureOn)
+      continue;
+    measureId = element.measureOn;
+    measure = measureIndexById.get(element.measureOn) ?? measure;
+  }
+  return {
+    measure,
+    measureId,
+    notes: [...activeNotes],
   };
 }

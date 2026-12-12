@@ -121,12 +121,12 @@ export function useScore() {
     return pageForElementMap.get(xmlId) ?? 0;
   }, [pageForElementMap]);
 
-  const getTimeForElement = useCallback((xmlId: string): number => {
+  const getTimeForElement = useCallback((xmlId: string): null | number => {
     for (const entry of timeMap) {
       if (entry.on?.includes(xmlId))
         return entry.tstamp / 1000;
     }
-    return 0;
+    return null;
   }, [timeMap]);
 
   const totalPages = svgPages.length;

@@ -47,7 +47,7 @@ function useScore(): ScoreState
 | `getElementsAtTime` | `(ms: number) => { notes: string[]; page: number }` | 指定毫秒时间戳处的活跃音符 ID 和页码 |
 | `getElementAttr` | `(xmlId: string) => Record<string, string>` | 音符元素的 Verovio 属性 |
 | `getPageWithElement` | `(xmlId: string) => number` | 包含该元素的页码（从 1 开始，未找到返回 0） |
-| `getTimeForElement` | `(xmlId: string) => number` | 音符首次出现在时间映射中的时间（秒） |
+| `getTimeForElement` | `(xmlId: string) => number \| null` | 音符首次出现在时间映射中的时间（秒）；该 id 不在时间映射中时为 `null` |
 
 ---
 
@@ -72,7 +72,7 @@ function usePlayback(
 | `midiBase64` | `string` | 来自 `useScore` 的 base64 编码 MIDI 数据 |
 | `timeMap` | `TimeMapEntry[]` | 来自 `useScore` 的时间映射 |
 | `onTimeUpdate` | `(time: number) => void` | 每个十六分音符 tick 时调用，传入当前时间（秒）。用于通过 `getElementsAtTime` 驱动页面切换。 |
-| `onNotesUpdate` | `(noteIds: string[]) => void` | 新音符激活时调用。传入活跃的 XML 音符 ID 数组。 |
+| `onNotesUpdate` | `(noteIds: string[]) => void` | 活跃音符集合变化（且非空）时调用，`seek` 时以目标时刻发声音符调用。传入活跃的 XML 音符 ID 数组。`stop` 时清空。 |
 | `instrument` | `{ sampler: any } \| null` | 来自 `usePianoSampler` 的 Tone.Sampler 实例。为 null 时回退到基本的 PolySynth。 |
 
 **返回值：**
@@ -82,7 +82,7 @@ function usePlayback(
 | `play` | `() => Promise<void>` | 启动音频上下文和回放 |
 | `pause` | `() => void` | 暂停（保留位置） |
 | `stop` | `() => void` | 停止并重置到开头 |
-| `seek` | `(seconds: number) => void` | 跳转到绝对时间 |
+| `seek` | `(seconds: number) => void` | 跳转到绝对时间，并立即高亮该时刻发声音符。音频未初始化时也可定位，首次 `play()` 从该处开始。 |
 | `seekToMeasure` | `(index: number) => void` | 按时间映射索引跳转到小节 |
 | `playing` | `boolean` | 回放是否活动 |
 | `currentTime` | `number` | 当前位置（秒） |
@@ -176,6 +176,37 @@ function useNoteHighlight(
 | `getElementAttribute` | `(xmlId: string) => Record<string, string>` | 来自 `useScore` 的 `getElementAttr` |
 
 此 Hook 纯粹产生副作用 —— 不返回任何值。
+
+---
+
+### useNoteClick
+
+把谱面音符上的点击转换为跳转：点击时间映射内的任意元素时，以该音符的 id 与时间调用 `onNoteClick`。点中符头、符干或字形会解析到外层音符 id；小节、谱号、力度记号不响应。
+
+```ts
+function useNoteClick(
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  options: UseNoteClickOptions,
+): void
+```
+
+**参数：**
+
+| 参数 | 类型 | 描述 |
+|------|------|------|
+| `containerRef` | `RefObject<HTMLDivElement>` | 传给 `ScoreRenderer` 的乐谱容器 ref |
+| `options.getTimeForElement` | `(xmlId: string) => number \| null` | 来自 `useScore`；返回 `null` 的 id 视为不可点击 |
+| `options.onNoteClick` | `(xmlId: string, timeInSeconds: number) => void` | 主键点击命中音符时调用，传入音符 id 与其时间；通常接 `usePlayback` 的 `seek` |
+
+此 Hook 纯粹产生副作用 —— 不返回任何值。悬停到可点击音符时还会给容器设置 `cursor: pointer`。
+
+```tsx
+const handleNoteClick = useCallback((_xmlId: string, time: number) => {
+  seek(time);
+}, [seek]);
+
+useNoteClick(containerRef, { getTimeForElement, onNoteClick: handleNoteClick });
+```
 
 ---
 

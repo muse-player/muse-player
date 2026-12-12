@@ -49,6 +49,7 @@ const {
   timeMap,          // TimeMapEntry[] for note synchronization
   scoreData,        // { title, totalPages }
   getElementsAtTime,// (ms) => { notes: string[], page: number }
+  getTimeForElement,// (xmlId) => number | null — null when the id is not in the timemap
   getElementAttr,   // (xmlId) => Record<string, string>
   loading,          // boolean
   error,            // string | null
@@ -64,7 +65,7 @@ const {
   play,             // () => Promise<void>
   pause,            // () => void
   stop,             // () => void
-  seek,             // (seconds: number) => void
+  seek,             // (seconds: number) => void — seeks and highlights the notes there; works before audio init, the first play() starts from that position
   seekToMeasure,    // (measureIndex: number) => void
   updateTempo,      // (bpm: number) => void
   playing,          // boolean
@@ -107,6 +108,18 @@ Draws colored highlight overlays on active notes. Right hand (staff 1) is blue, 
 
 ```tsx
 useNoteHighlight(containerRef, activeNoteIds, getElementAttr);
+```
+
+### `useNoteClick(containerRef, { getTimeForElement, onNoteClick })`
+
+Seeks when a note on the score is clicked. Hit-testing walks up from the click target, so noteheads, stems, and glyphs resolve to the enclosing note id; elements outside the timemap are inert. The container gets `cursor: pointer` while hovering a clickable note.
+
+```tsx
+const handleNoteClick = useCallback((_xmlId: string, time: number) => {
+  seek(time);
+}, [seek]);
+
+useNoteClick(containerRef, { getTimeForElement, onNoteClick: handleNoteClick });
 ```
 
 ## Types

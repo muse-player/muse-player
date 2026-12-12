@@ -2,6 +2,7 @@ import { PlaybackControls } from "@muse-player/component";
 import {
   ScoreRenderer,
   useAutoScroll,
+  useNoteClick,
   useNoteHighlight,
   usePianoSampler,
   usePlayback,
@@ -16,6 +17,7 @@ export default function App() {
     currentPage,
     getElementAttr,
     getElementsAtTime,
+    getTimeForElement,
     loading,
     loadResult,
     midiBase64,
@@ -68,6 +70,15 @@ export default function App() {
     activeNoteIds,
     getElementAttr,
   );
+
+  const handleNoteClick = useCallback((_xmlId: string, time: number) => {
+    seek(time);
+  }, [seek]);
+
+  useNoteClick(containerReference, {
+    getTimeForElement,
+    onNoteClick: handleNoteClick,
+  });
 
   const [pageInput, setPageInput] = useState("1");
 

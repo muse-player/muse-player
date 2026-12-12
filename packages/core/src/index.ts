@@ -3,6 +3,8 @@ export { ScoreRenderer } from "./components/score-renderer";
 
 // Hooks
 export { useAutoScroll } from "./hooks/use-auto-scroll";
+export { useNoteClick } from "./hooks/use-note-click";
+export type { UseNoteClickOptions } from "./hooks/use-note-click";
 export { useNoteHighlight } from "./hooks/use-note-highlight";
 export { usePianoSampler } from "./hooks/use-piano-sampler";
 export type { PianoSamplerState, UsePianoSamplerOptions } from "./hooks/use-piano-sampler";

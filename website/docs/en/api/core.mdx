@@ -47,7 +47,7 @@ function useScore(): ScoreState
 | `getElementsAtTime` | `(ms: number) => { notes: string[]; page: number }` | Active note IDs and page at a millisecond timestamp |
 | `getElementAttr` | `(xmlId: string) => Record<string, string>` | Verovio attributes for a note element |
 | `getPageWithElement` | `(xmlId: string) => number` | Page number containing the element (1-indexed, 0 if not found) |
-| `getTimeForElement` | `(xmlId: string) => number` | Time in seconds when a note first appears in the timemap |
+| `getTimeForElement` | `(xmlId: string) => number \| null` | Time in seconds when a note first appears in the timemap; `null` when the id is not in the timemap |
 
 ---
 
@@ -72,7 +72,7 @@ function usePlayback(
 | `midiBase64` | `string` | Base64-encoded MIDI data from `useScore` |
 | `timeMap` | `TimeMapEntry[]` | Timemap from `useScore` |
 | `onTimeUpdate` | `(time: number) => void` | Called on each 16th-note tick with current time in seconds. Use to drive page changes via `getElementsAtTime`. |
-| `onNotesUpdate` | `(noteIds: string[]) => void` | Called whenever the active note set changes (and is non-empty). Receives array of active XML note IDs. Clears on `stop`/`seek`. |
+| `onNotesUpdate` | `(noteIds: string[]) => void` | Called whenever the active note set changes (and is non-empty), and on `seek` with the notes sounding at the target time. Receives array of active XML note IDs. Clears on `stop`. |
 | `instrument` | `{ sampler: any } \| null` | Tone.Sampler instance from `usePianoSampler`. If null, falls back to a basic PolySynth. |
 
 **Returns:**
@@ -82,7 +82,7 @@ function usePlayback(
 | `play` | `() => Promise<void>` | Starts audio context and playback |
 | `pause` | `() => void` | Pauses (preserves position) |
 | `stop` | `() => void` | Stops and resets to beginning |
-| `seek` | `(seconds: number) => void` | Jumps to absolute time |
+| `seek` | `(seconds: number) => void` | Jumps to absolute time and highlights the notes sounding there. Works before audio is initialized: the first `play()` starts from that position. |
 | `seekToMeasure` | `(measureIndex: number) => void` | Jumps to a measure by 0-based notated measure index |
 | `playing` | `boolean` | Whether playback is active |
 | `currentTime` | `number` | Current position in seconds |
@@ -177,6 +177,37 @@ function useNoteHighlight(
 | `getElementAttribute` | `(xmlId: string) => Record<string, string>` | From `useScore`'s `getElementAttr` |
 
 This hook is purely side-effectful — it returns nothing.
+
+---
+
+### useNoteClick
+
+Turns clicks on score notes into seeks: a click on any element inside the timemap calls `onNoteClick` with that note's id and time. Clicking a notehead, stem, or glyph resolves to the enclosing note id; measures, clefs, and dynamics are inert.
+
+```ts
+function useNoteClick(
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  options: UseNoteClickOptions,
+): void
+```
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `containerRef` | `RefObject<HTMLDivElement>` | Ref to the score container passed to `ScoreRenderer` |
+| `options.getTimeForElement` | `(xmlId: string) => number \| null` | From `useScore`; `null` marks ids that are not clickable |
+| `options.onNoteClick` | `(xmlId: string, timeInSeconds: number) => void` | Called on a primary-button click with the hit note id and its time; typically `seek` from `usePlayback` |
+
+This hook is purely side-effectful — it returns nothing. It also sets `cursor: pointer` on the container while hovering a clickable note.
+
+```tsx
+const handleNoteClick = useCallback((_xmlId: string, time: number) => {
+  seek(time);
+}, [seek]);
+
+useNoteClick(containerRef, { getTimeForElement, onNoteClick: handleNoteClick });
+```
 
 ---
 
