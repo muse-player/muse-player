@@ -14,7 +14,7 @@ export interface HomeCopy {
     steps: { body: string; title: string }[];
     title: string;
   };
-  code: { body: string; note: string; title: string };
+  code: { body: string; copied: string; copy: string; note: string; title: string };
   demo: { lede: string; note: string; title: string };
   eyebrow: string;
   faq: { a: string; q: string }[];
@@ -72,6 +72,8 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
     },
     code: {
       body: "Four hooks cover the whole player: loading a bundle, driving the transport, highlighting active notes, and following the current measure.",
+      copied: "Copied",
+      copy: "Copy",
       note: "The sampler is injected — pass the bundled piano, or your own.",
       title: "One hook to load, one to play.",
     },
@@ -132,6 +134,8 @@ export const HOME_COPY: Record<Lang, HomeCopy> = {
     },
     code: {
       body: "加载、走带、高亮、跟随小节，各是一个 Hook。",
+      copied: "已复制",
+      copy: "复制",
       note: "采样器是注入的：用内置钢琴，或接你自己的音源。",
       title: "两个 Hook 装下整个播放器。",
     },

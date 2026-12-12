@@ -1,4 +1,5 @@
 import type { Lang } from "./copy";
+import { CodeBlock } from "./code-block";
 import { HOME_COPY } from "./copy";
 import { ScorePlayer } from "./score-player";
 
@@ -51,7 +52,12 @@ export function HomePage({ lang }: { lang: Lang }) {
         <p className="mp-kicker">{copy.sections[0].kicker}</p>
         <h2 className="mp-h2">{copy.sections[0].title}</h2>
         <p className="mp-body">{copy.code.body}</p>
-        <pre className="mp-code">{CODE_SNIPPET}</pre>
+        <CodeBlock
+          code={CODE_SNIPPET}
+          copiedLabel={copy.code.copied}
+          copyLabel={copy.code.copy}
+          filename="player.ts"
+        />
         <p className="mp-note">{copy.code.note}</p>
       </section>
 

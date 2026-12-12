@@ -297,17 +297,95 @@ body {
   padding-left: 14px;
 }
 
-.mp-code {
+.mp-code-block {
   background: #1f1b16;
+  border: 1px solid #2f2720;
   border-radius: 10px;
+  margin: 22px 0 0;
+  overflow: hidden;
+}
+
+.mp-code-head {
+  align-items: center;
+  border-bottom: 1px solid #2f2720;
+  display: flex;
+  gap: 12px;
+  padding: 8px 10px 8px 16px;
+}
+
+.mp-code-file {
+  color: #a99f92;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.mp-code-copy {
+  background: transparent;
+  border: 1px solid #3d332a;
+  border-radius: 6px;
+  color: #a99f92;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  margin-left: auto;
+  padding: 4px 10px;
+  text-transform: uppercase;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.mp-code-copy:hover {
+  border-color: var(--mp-accent);
+  color: #e2a07f;
+}
+
+.mp-code-pre {
   color: #f4ede1;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
   line-height: 1.7;
-  margin: 22px 0 0;
+  margin: 0;
   overflow-x: auto;
-  padding: 18px 20px;
+  padding: 16px 20px;
+}
+
+.mp-code-line {
+  display: flex;
+  gap: 16px;
+}
+
+.mp-code-num {
+  color: #5c5248;
+  flex: none;
+  text-align: right;
+  user-select: none;
+  width: 1.5em;
+}
+
+.mp-code-text {
   white-space: pre;
+}
+
+.mp-tok-keyword {
+  color: #e2a07f;
+}
+
+.mp-tok-function {
+  color: #f0d7a4;
+}
+
+.mp-tok-string {
+  color: #cfe3c2;
+}
+
+.mp-tok-number {
+  color: #cfe3c2;
+}
+
+.mp-tok-comment {
+  color: #7d7266;
+  font-style: italic;
 }
 
 .mp-flow {
