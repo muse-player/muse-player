@@ -53,7 +53,12 @@ export function useAutoScroll(
         block: "center",
       });
     }
-  }, [currentMeasureId, isPlaying, autoScrollEnabled, containerReference]);
+  }, [
+    currentMeasureId,
+    isPlaying,
+    autoScrollEnabled,
+    containerReference,
+  ]);
 
   // Re-enable auto-scroll when playback starts
   useEffect(() => {

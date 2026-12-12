@@ -73,7 +73,9 @@ export function usePianoSampler(options?: UsePianoSamplerOptions) {
       sampler.connect(compressor);
     }
     catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = error instanceof Error
+        ? error.message
+        : String(error);
       console.error("[piano-sampler] Failed to initialize:", message);
       setState({
         error: message,
@@ -101,10 +103,12 @@ export function usePianoSampler(options?: UsePianoSamplerOptions) {
         compressorReference.current.dispose();
         compressorReference.current = null;
       }
-      if (reverbReference.current) {
-        reverbReference.current.dispose();
-        reverbReference.current = null;
+      if (!reverbReference.current) {
+        return;
       }
+
+      reverbReference.current.dispose();
+      reverbReference.current = null;
     };
   }, []);
 

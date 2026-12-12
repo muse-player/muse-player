@@ -41,11 +41,10 @@
     "node": ">=18"
   },
   "scripts": {
-    "download:piano": "node --loader ts-node/esm scripts/download-piano.ts",
+    "download:piano": "node scripts/download-piano.mjs",
     "lint": "eslint . --cache"
   },
   "devDependencies": {
-    "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
   }
 }

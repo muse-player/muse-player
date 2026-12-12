@@ -57,7 +57,9 @@ export default function App() {
     tempo,
     totalDuration,
     updateTempo,
-  } = usePlayback(midiBase64, timeMap, handleTimeUpdate, handleNotesUpdate, samplerReady ? { sampler } : null);
+  } = usePlayback(midiBase64, timeMap, handleTimeUpdate, handleNotesUpdate, samplerReady
+    ? { sampler }
+    : null);
 
   const { autoScrollEnabled } = useAutoScroll(containerReference, currentMeasureId, playing);
 
@@ -104,7 +106,9 @@ export default function App() {
                 &laquo;
               </button>
               <input
+                aria-label="Page number"
                 className="w-8 rounded border border-slate-300 bg-white text-center text-sm"
+                id="page-number-input"
                 onBlur={handlePageSubmit}
                 onChange={event => setPageInput(event.target.value)}
                 onKeyDown={event => event.key === "Enter" && handlePageSubmit()}
@@ -126,9 +130,13 @@ export default function App() {
           )}
           {/* Auto-scroll indicator */}
           <span
-            className={`text-xs ${autoScrollEnabled && playing ? "text-orange-500" : "text-slate-400"}`}
+            className={`text-xs ${autoScrollEnabled && playing
+              ? "text-orange-500"
+              : "text-slate-400"}`}
           >
-            {autoScrollEnabled && playing ? "Auto-scroll ON" : ""}
+            {autoScrollEnabled && playing
+              ? "Auto-scroll ON"
+              : ""}
           </span>
         </div>
       </header>

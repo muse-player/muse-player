@@ -47,7 +47,9 @@ export function useNoteHighlight(
   const resolveHand = useCallback((noteId: string): Hand => {
     const attributes = getElementAttribute(noteId);
     if (attributes.staff) {
-      return attributes.staff === "1" ? "right" : "left";
+      return attributes.staff === "1"
+        ? "right"
+        : "left";
     }
 
     const element = document.querySelector(`#${noteId}`);
@@ -56,12 +58,18 @@ export function useNoteHighlight(
       if (staffGroup) {
         const classList = staffGroup.getAttribute("class") ?? "";
         const match = classList.match(/staff-(\d+)/);
-        if (match)
-          return match[1] === "1" ? "right" : "left";
+        if (match) {
+          return match[1] === "1"
+            ? "right"
+            : "left";
+        }
 
         const idMatch = staffGroup.id.match(/staff.*?(\d+)/);
-        if (idMatch)
-          return idMatch[1] === "1" ? "right" : "left";
+        if (idMatch) {
+          return idMatch[1] === "1"
+            ? "right"
+            : "left";
+        }
       }
 
       const system = element.closest("g.system") as null | SVGGElement;
@@ -69,7 +77,9 @@ export function useNoteHighlight(
         const systemRect = system.getBoundingClientRect();
         const noteRect = element.getBoundingClientRect();
         const midY = systemRect.top + systemRect.height / 2;
-        return noteRect.top < midY ? "right" : "left";
+        return noteRect.top < midY
+          ? "right"
+          : "left";
       }
     }
 
@@ -124,8 +134,12 @@ export function useNoteHighlight(
         div = document.createElement("div");
         div.style.position = "absolute";
         div.style.borderRadius = "4px";
-        div.style.border = `1.5px solid ${hand === "right" ? RIGHT_HAND_COLOR : LEFT_HAND_COLOR}`;
-        div.style.backgroundColor = hand === "right" ? RIGHT_HAND_BG : LEFT_HAND_BG;
+        div.style.border = `1.5px solid ${hand === "right"
+          ? RIGHT_HAND_COLOR
+          : LEFT_HAND_COLOR}`;
+        div.style.backgroundColor = hand === "right"
+          ? RIGHT_HAND_BG
+          : LEFT_HAND_BG;
         overlay.append(div);
         existing.set(hand, div);
       }
@@ -135,5 +149,10 @@ export function useNoteHighlight(
       div.style.width = `${maxX - minX + padding * 2}px`;
       div.style.height = `${maxY - minY + padding * 2}px`;
     }
-  }, [activeNoteIds, getOrCreateOverlay, resolveHand, containerReference]);
+  }, [
+    activeNoteIds,
+    getOrCreateOverlay,
+    resolveHand,
+    containerReference,
+  ]);
 }

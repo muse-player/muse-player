@@ -1,13 +1,12 @@
+minimumReleaseAge: 0
+trustPolicy: off
+shellEmulator: true
+
 packages:
   - "packages/*"
   - "apps/*"
   - "website"
 
-minimumReleaseAge: 0
-
-shellEmulator: true
-
-trustPolicy: off
-
 allowBuilds:
   core-js: true
+

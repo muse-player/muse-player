@@ -66,7 +66,9 @@ export function useScore() {
     }
     catch (error_: unknown) {
       console.error("[useScore] Failed to load result:", error_);
-      setError(error_ instanceof Error ? error_.message : "Unknown error");
+      setError(error_ instanceof Error
+        ? error_.message
+        : "Unknown error");
     }
     setLoading(false);
   }, []);
@@ -91,12 +93,12 @@ export function useScore() {
       if (entry.on) {
         for (const id of entry.on) notes.push(id);
       }
-      if (entry.off) {
-        const offSet = new Set(entry.off);
-        for (let index = notes.length - 1; index >= 0; index--) {
-          if (offSet.has(notes[index]))
-            notes.splice(index, 1);
-        }
+      if (!entry.off)
+        continue;
+      const offSet = new Set(entry.off);
+      for (let index = notes.length - 1; index >= 0; index--) {
+        if (offSet.has(notes[index]))
+          notes.splice(index, 1);
       }
     }
 

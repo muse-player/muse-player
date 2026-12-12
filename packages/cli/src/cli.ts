@@ -74,6 +74,8 @@ try {
   console.log(`  Element attributes: ${Object.keys(result.elementAttributes).length}`);
 }
 catch (error: unknown) {
-  console.error("Error:", error instanceof Error ? error.message : error);
+  console.error("Error:", error instanceof Error
+    ? error.message
+    : error);
   process.exit(1);
 }

@@ -198,7 +198,9 @@ export function PlaybackControls({
     [totalDuration, onSeek],
   );
 
-  const progress = totalDuration > 0 ? (currentTime / totalDuration) * 100 : 0;
+  const progress = totalDuration > 0
+    ? (currentTime / totalDuration) * 100
+    : 0;
 
   return (
     <div {...stylex.props(styles.root)}>

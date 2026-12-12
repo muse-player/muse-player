@@ -1,4 +1,4 @@
-import type { ScoreRenderResult } from "@muse-player/core";
+import type { ScoreRenderResult, TimeMapEntry } from "@muse-player/core";
 import type { VerovioOptions } from "verovio";
 import { canonicalizeTimemap } from "@muse-player/core/ids";
 import { VerovioToolkit } from "verovio/esm";
@@ -27,7 +27,10 @@ export async function renderScore(
 ): Promise<ScoreRenderResult> {
   const toolkit = await getToolkit();
 
-  toolkit.setOptions({ ...DEFAULT_OPTIONS, ...options });
+  toolkit.setOptions({
+    ...DEFAULT_OPTIONS,
+    ...options,
+  });
 
   const loaded = toolkit.loadZipDataBuffer(toCleanArrayBuffer(mxlBuffer));
   if (!loaded) {
@@ -43,7 +46,11 @@ export async function renderScore(
 
   const midiBase64 = toolkit.renderToMIDI();
 
-  const timemap = canonicalizeTimemap(toolkit.renderToTimemap({ includeMeasures: true }));
+  // verovio's own types mark qstamp optional, but the toolkit always emits it;
+  // the rendered bundle contract (TimeMapEntry) holds at runtime.
+  const timemap = canonicalizeTimemap(
+    toolkit.renderToTimemap({ includeMeasures: true }) as unknown as TimeMapEntry[],
+  );
 
   const noteIds = new Set<string>();
   for (const entry of timemap) {

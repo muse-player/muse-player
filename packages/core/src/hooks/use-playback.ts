@@ -117,66 +117,70 @@ export function usePlayback(
       partReference.current = null;
     }
 
-    if (notes.length > 0) {
-      const part = new Tone.Part((time: number, note: NoteEvent) => {
-        synthReference.current?.triggerAttackRelease(
-          note.pitch,
-          note.duration,
-          time,
-        );
-      }, notes.map(n => [n.time, n] as [number, NoteEvent]));
+    const part = notes.length > 0
+      ? new Tone.Part((time: number, note: NoteEvent) => {
+          synthReference.current?.triggerAttackRelease(
+            note.pitch,
+            note.duration,
+            time,
+          );
+        }, notes.map(n => [n.time, n] as [number, NoteEvent]))
+      : null;
+    if (part) {
       part.start(0);
       partReference.current = part;
     }
 
     // Create tracking loop (only once)
-    if (!loopReference.current) {
-      const activeNotes = new Set<string>();
-      const loop = new Tone.Loop(() => {
-        const transport = Tone.getTransport();
-        const now = transport.seconds;
-        setCurrentTime(now);
+    if (loopReference.current)
+      return;
+    const activeNotes = new Set<string>();
+    const loop = new Tone.Loop(() => {
+      const transport = Tone.getTransport();
+      const now = transport.seconds;
+      setCurrentTime(now);
 
-        const tm = timeMapReference.current;
-        if (tm.length > 0) {
-          const ms = now * 1000;
-          let measureId = "";
-          let measure = 0;
-          // Track active notes by processing timeMap entries up to current time
-          activeNotes.clear();
-          for (const element of tm) {
-            if (element.tstamp > ms) {
-              break;
-            }
-
-            const onIds = element.on ?? [];
-            const offIds = element.off ?? [];
-            for (const id of onIds) activeNotes.add(id);
-            for (const id of offIds) activeNotes.delete(id);
-            if (element.measureOn) {
-              measureId = element.measureOn;
-              measure = measureIndexReference.current.get(element.measureOn) ?? measure;
-            }
+      const tm = timeMapReference.current;
+      if (tm.length > 0) {
+        const ms = now * 1000;
+        let measureId = "";
+        let measure = 0;
+        // Track active notes by processing timeMap entries up to current time
+        activeNotes.clear();
+        for (const element of tm) {
+          if (element.tstamp > ms) {
+            break;
           }
-          setCurrentMeasure(measure);
-          setCurrentMeasureId(measureId);
 
-          // Notify whenever the active set changes; keep the last highlight
-          // box during rests (empty set) and let stop()/seek() clear it.
-          const notesArray = [...activeNotes];
-          const previous = lastNotifiedNotesReference.current;
-          const hasChanged = notesArray.length !== previous.length || notesArray.some(id => !previous.includes(id));
-          if (hasChanged && notesArray.length > 0) {
-            lastNotifiedNotesReference.current = notesArray;
-            onNotesUpdateReference.current?.(notesArray);
+          const onIds = element.on ?? [];
+          const offIds = element.off ?? [];
+          for (const id of onIds) activeNotes.add(id);
+          for (const id of offIds) activeNotes.delete(id);
+          if (!element.measureOn) {
+            continue;
           }
+
+          measureId = element.measureOn;
+          measure = measureIndexReference.current.get(element.measureOn) ?? measure;
         }
+        setCurrentMeasure(measure);
+        setCurrentMeasureId(measureId);
 
-        onTimeUpdateReference.current?.(now);
-      }, "16n");
-      loop.start(0);
-      loopReference.current = loop;
-    }
+        // Notify whenever the active set changes; keep the last highlight
+        // box during rests (empty set) and let stop()/seek() clear it.
+        const notesArray = [...activeNotes];
+        const previous = lastNotifiedNotesReference.current;
+        const hasChanged = notesArray.length !== previous.length || notesArray.some(id => !previous.includes(id));
+        if (hasChanged && notesArray.length > 0) {
+          lastNotifiedNotesReference.current = notesArray;
+          onNotesUpdateReference.current?.(notesArray);
+        }
+      }
+
+      onTimeUpdateReference.current?.(now);
+    }, "16n");
+    loop.start(0);
+    loopReference.current = loop;
   }, [notes]);
 
   const initAudio = useCallback(async () => {

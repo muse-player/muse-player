@@ -13,7 +13,9 @@ export default defineConfig({
   output: {
     target: "web",
   },
-  plugins: [pluginReact()],
+  plugins: [
+    pluginReact(),
+  ],
   tools: {
     rspack: {
       plugins: [

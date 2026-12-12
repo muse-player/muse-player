@@ -11,10 +11,12 @@ export function canonicalizeElementAttributes(elementAttributes: ElementAttribut
   for (const [id, attributes] of Object.entries(elementAttributes)) {
     const baseId = toBaseElementId(id);
     // The notated entry carries the real attributes; repeat-pass entries are {}.
-    if (baseId === id || !assignedIds.has(baseId)) {
-      result[baseId] = attributes;
-      assignedIds.add(baseId);
+    if (baseId !== id && assignedIds.has(baseId)) {
+      continue;
     }
+
+    result[baseId] = attributes;
+    assignedIds.add(baseId);
   }
   return result;
 }
