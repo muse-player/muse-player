@@ -3,6 +3,7 @@ import type { VerovioOptions } from "verovio";
 import { canonicalizeTimemap } from "@muse-player/core/ids";
 import { VerovioToolkit } from "verovio/esm";
 import createVerovioModule from "verovio/wasm";
+import { collectStaffByElementId } from "./svg-staff";
 
 const DEFAULT_OPTIONS: VerovioOptions = {
   adjustPageHeight: true,
@@ -62,9 +63,26 @@ export async function renderScore(
     }
   }
 
+  // Note ids only carry a staff number once they are engraved: the rendered
+  // staff group's MEI `@n` is authoritative, so read it back from the pages.
+  const staffByElementId = new Map<string, string>();
+  for (const svg of svgPages) {
+    const pageStaff = collectStaffByElementId(
+      svg,
+      staffGroupId => toolkit.getElementAttr(staffGroupId).n,
+    );
+    for (const [id, staff] of pageStaff) {
+      staffByElementId.set(id, staff);
+    }
+  }
+
   const elementAttributes: Record<string, Record<string, string>> = {};
   for (const id of noteIds) {
-    elementAttributes[id] = toolkit.getElementAttr(id);
+    const staff = staffByElementId.get(id);
+    const attributes = toolkit.getElementAttr(id);
+    elementAttributes[id] = staff === undefined
+      ? attributes
+      : { ...attributes, staff };
   }
 
   return {

@@ -44,46 +44,15 @@ export function useNoteHighlight(
     return overlay;
   }, [containerReference]);
 
+  // `staff` is engraved by the renderer (1-based, "1" = right hand). Coloring
+  // follows the staff a note is engraved on, so a cross-staff note takes the
+  // color of the staff it is drawn in, not of the hand that plays it. Bundles
+  // rendered before `staff` was emitted fall back to staff "1".
   const resolveHand = useCallback((noteId: string): Hand => {
-    const attributes = getElementAttribute(noteId);
-    if (attributes.staff) {
-      return attributes.staff === "1"
-        ? "right"
-        : "left";
-    }
-
-    const element = document.querySelector(`#${noteId}`);
-    if (element) {
-      const staffGroup = element.closest("g[class*=\"staff\"]") as null | SVGGElement;
-      if (staffGroup) {
-        const classList = staffGroup.getAttribute("class") ?? "";
-        const match = classList.match(/staff-(\d+)/);
-        if (match) {
-          return match[1] === "1"
-            ? "right"
-            : "left";
-        }
-
-        const idMatch = staffGroup.id.match(/staff.*?(\d+)/);
-        if (idMatch) {
-          return idMatch[1] === "1"
-            ? "right"
-            : "left";
-        }
-      }
-
-      const system = element.closest("g.system") as null | SVGGElement;
-      if (system) {
-        const systemRect = system.getBoundingClientRect();
-        const noteRect = element.getBoundingClientRect();
-        const midY = systemRect.top + systemRect.height / 2;
-        return noteRect.top < midY
-          ? "right"
-          : "left";
-      }
-    }
-
-    return "right";
+    const { staff } = getElementAttribute(noteId);
+    return staff && staff !== "1"
+      ? "left"
+      : "right";
   }, [getElementAttribute]);
 
   useEffect(() => {

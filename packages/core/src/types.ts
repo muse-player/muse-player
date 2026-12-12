@@ -1,4 +1,10 @@
 export interface ElementAttributes {
+  /**
+   * Verovio element attributes keyed by XML id. Playback notes also carry
+   * `staff`, the 1-based staff the note is engraved on (`"1"` is the right
+   * hand of a piano grand staff). Bundles rendered before `staff` was emitted
+   * omit it; treat a missing value as `"1"`.
+   */
   [xmlId: string]: Record<string, string>;
 }
 
