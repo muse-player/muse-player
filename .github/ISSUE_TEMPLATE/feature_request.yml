@@ -1,0 +1,47 @@
+name: Feature request
+description: Propose a capability, a hook API or a docs addition.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep the library's shape in mind: engraving happens on Node, the browser only consumes a pre-rendered bundle, and every concern is a separate hook. Requests that need a MusicXML parser in the browser are out of scope by design.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Playback / transport / tempo
+        - Highlighting, auto-scroll or interaction
+        - Rendering quality or layout
+        - Server render or CLI
+        - Instruments / samples
+        - Docs, demo or website
+        - New package
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to build? Describe the use case, not the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: API sketch, hook signature, CLI flag, or a link to a competing library.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing hooks, other libraries, or a fork — and why they do not fit.
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you implement it?
+      options:
+        - "Yes, with guidance"
+        - "Yes, on my own"
+        - "No, just proposing"

@@ -1,0 +1,58 @@
+name: Bug report
+description: Something renders, plays or scrolls incorrectly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: confirm the score was pre-rendered with this version of `@muse-player/server` or `muse-render`. The browser cannot parse MXL, so a raw `.mxl` URL is not a bug.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Package versions, React version, Node version.
+      placeholder: "@muse-player/core 1.2.0, react 19.3.1, node 26"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Playback / transport / tempo
+        - Note highlighting
+        - Auto-scroll or page turning
+        - Rendering (SVG layout, scaling)
+        - Server render or CLI output
+        - Docs or demo site
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include console output (`[muse-player]` log lines) and, if possible, the rendered `manifest.json` / a minimal `.mxl`.
+    validations:
+      required: true
+  - type: input
+    id: score
+    attributes:
+      label: Score
+      description: Which score shows the problem? Repeat barlines and voltas are the usual cause of id mismatches.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. npx muse-render score.mxl -o public/score
+        2. open the demo against that bundle
+        3. press play, seek to bar 5
+    validations:
+      required: true

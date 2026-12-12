@@ -12,3 +12,6 @@ reference
 
 *.tsbuildinfo
 .turbo
+
+# Agent-local state (grill-me interviews, etc.)
+.pi/

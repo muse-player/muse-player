@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://muse-player.pages.dev/guide/start/introduction
+    about: Setup, architecture and bundle contracts.
+  - name: API reference
+    url: https://muse-player.pages.dev/api/
+    about: Hooks, components, CLI and server signatures.
+  - name: Live demo
+    url: https://muse-player.pages.dev/demo
+    about: The full pipeline running on static files.

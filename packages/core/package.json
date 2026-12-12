@@ -9,7 +9,7 @@
     "url": "https://github.com/Muromi-Rikka"
   },
   "license": "MIT",
-  "homepage": "https://github.com/muse-player/muse-player#readme",
+  "homepage": "https://muse-player.pages.dev",
   "repository": {
     "type": "git",
     "url": "https://github.com/muse-player/muse-player.git",
@@ -22,6 +22,8 @@
     "musicxml",
     "mxl",
     "score",
+    "sheet-music",
+    "music-notation",
     "verovio",
     "tone.js",
     "midi",
