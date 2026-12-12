@@ -17,7 +17,7 @@ pnpm add @muse-player/instruments
 
 | Export | Type | Meaning |
 |---|---|---|
-| `PIANO_MANIFEST` | `Record<string, string>` | Note name → sample file name (`A1` … `C8`) |
+| `PIANO_MANIFEST` | `Record<string, string>` | Note name → sample file name (`C1` … `B7`) |
 | `getPianoSampleUrls(baseUrl?)` | `Record<string, string>` | Note name → full URL, keyed for `Tone.Sampler` |
 | `PIANO_CDN_URL` | `string` | Default sample host (tonejs-instruments piano) |
 
