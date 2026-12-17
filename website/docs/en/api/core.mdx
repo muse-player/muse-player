@@ -38,6 +38,7 @@ function useScore(): ScoreState
 | `loading` | `boolean` | `true` while fetch is in progress |
 | `error` | `string \| null` | Error message if load failed |
 | `svg` | `string` | SVG markup for the current page |
+| `svgPages` | `string[]` | All rendered page SVGs in manifest order; `svgPages[0]` is page 1 |
 | `currentPage` | `number` | Currently active page (1-indexed) |
 | `totalPages` | `number` | Total number of SVG pages |
 | `renderPage` | `(page: number) => void` | Switch to a different page (1-indexed) |

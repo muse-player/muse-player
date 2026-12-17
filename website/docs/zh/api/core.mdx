@@ -38,6 +38,7 @@ function useScore(): ScoreState
 | `loading` | `boolean` | 获取进行中为 `true` |
 | `error` | `string \| null` | 加载失败时的错误信息 |
 | `svg` | `string` | 当前页面的 SVG 标记 |
+| `svgPages` | `string[]` | 所有已渲染页面的 SVG，按 manifest 中的页面顺序排列；`svgPages[0]` 对应第 1 页 |
 | `currentPage` | `number` | 当前活动页面（从 1 开始） |
 | `totalPages` | `number` | SVG 页面总数 |
 | `renderPage` | `(page: number) => void` | 切换到指定页面（从 1 开始） |

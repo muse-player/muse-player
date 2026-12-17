@@ -39,7 +39,7 @@ function App() {
 
 | Export | What it does |
 |---|---|
-| `useScore()` | Fetches `manifest.json`, then `data.json`; exposes `svg`, `renderPage`, `midiBase64`, `timeMap`, `getElementsAtTime`, `getElementAttr`, `getTimeForElement`, `totalPages`, `currentPage`, `loading`, `error` |
+| `useScore()` | Fetches `manifest.json`, then `data.json`; exposes `svg`, `svgPages`, `renderPage`, `midiBase64`, `timeMap`, `getElementsAtTime`, `getElementAttr`, `getTimeForElement`, `totalPages`, `currentPage`, `loading`, `error` |
 | `usePlayback(midiBase64, timeMap, onTimeUpdate?, onNotesUpdate?, instrument?)` | Tone.js transport: `play`, `pause`, `stop`, `seek`, `tempo`, `updateTempo`, `currentTime`, `totalDuration`, `currentMeasure`, `currentMeasureId`, `playing` |
 | `usePianoSampler(options?)` | Piano sampler; `options`: `baseUrl`, `anchors`, `fillAnchors`, `lazy`. Returns `sampler`, `ready`, `loading`, `error`, `load()` |
 | `useNoteHighlight(containerRef, activeNoteIds, getElementAttr)` | Paints sounding notes (right hand blue, left hand red) |

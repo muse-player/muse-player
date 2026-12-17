@@ -145,6 +145,7 @@ export function useScore() {
     renderPage,
     scoreData,
     svg,
+    svgPages,
     timeMap,
     totalPages,
   };
