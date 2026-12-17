@@ -1,7 +1,7 @@
 {
   "name": "@muse-player/component",
   "type": "module",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "UI components for Muse Player, styled with StyleX",
   "author": {
     "email": "admin@rikka.cc",

@@ -1,7 +1,7 @@
 {
   "name": "@muse-player/cli",
   "type": "module",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "CLI tool for pre-rendering MXL/MusicXML scores via @muse-player/server",
   "author": {
     "email": "admin@rikka.cc",
