@@ -42,11 +42,12 @@ Start from a clean, up-to-date `master`.
 
 2. **Bump** `"version"` in all 8 manifests (each has exactly one `"version"` line). No other fields change.
 
-3. **Commit and push**:
+3. **Commit and push**, then wait for the `CI` run on `master` to go green (`.github/workflows/ci.yml` runs the same lint + build gate as `release.yml`; a red check here means the release would abort after the tag is already public):
 
    ```bash
    git commit -am "chore(release): vX.Y.Z"
    git push origin master
+   gh run list -w CI --branch master --limit 1   # must end ok before tagging
    ```
 
 4. **Tag and push** (triggers `deploy.yml`):
@@ -68,6 +69,7 @@ Start from a clean, up-to-date `master`.
 6. **Verify**:
 
    ```bash
+   gh run list -w CI --branch master --limit 1      # must end ok
    gh run list -w Release --limit 1                 # must end ok
    gh run list -w "Deploy to CF Pages" --limit 1    # must end ok
    npm view @muse-player/server@X.Y.Z dependencies --json   # must contain "@muse-player/core": "X.Y.Z"
@@ -95,7 +97,7 @@ Start from a clean, up-to-date `master`.
   node -e "fetch('https://registry.npmjs.org/@muse-player%2fserver').then(r=>r.json()).then(j=>console.log(Object.keys(j.versions)))"
   ```
 
-- **`pnpm lint` fails** — fix it before tagging. `release.yml` runs the same lint and aborts the publish on failure.
+- **`pnpm lint` fails** — fix it before tagging. `ci.yml` and `release.yml` run the same lint, so a red `CI` check on `master` predicts a red `Release` run. Fix the lint break on `master`, push, and only tag once `CI` is green (`v1.2.0` shipped late because a frontmatter lint break sat on `master` until release time).
 
 ## Why CI-only
 

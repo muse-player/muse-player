@@ -25,7 +25,7 @@ Dependency graph (`workspace:*`): `instruments ← core ← server ← cli`; `co
 | `packages/component/src/` | StyleX UI; build ends with `scripts/extract-stylex.mjs` (extracts `stylex_bundle.css`, injects its import) |
 | `apps/demo/` | Integration demo; `public/djb.rendered/` is the sample bundle, `/piano/` is served from `packages/instruments/samples` |
 | `website/` | Rspress docs in `docs/{en,zh}/`; built to `doc_build/`, deployed to Cloudflare Pages |
-| `.github/workflows/` | `release.yml` (npm publish), `deploy.yml` (docs deploy) |
+|`.github/workflows/`|`release.yml` (npm publish), `deploy.yml` (docs deploy), `ci.yml` (lint + build on every push/PR to `master`)|
 
 ## Development Commands
 
@@ -82,6 +82,6 @@ Releases: follow `RELEASE.md` exactly. npm publishing happens only via GitHub Ac
 ## Testing & QA
 
 - **No test suite exists** — no test files, runner configs, `test` scripts, or CI test steps (verified across every workspace and `pnpm-lock.yaml`). If you add tests, introduce a runner deliberately (e.g. Vitest), wire `test` scripts, and add a CI step in `release.yml`.
-- Current QA gates: `pnpm lint` + `pnpm build` (also the release gate), husky/lint-staged pre-commit, and manual demo verification (`pnpm dev` → `djb.rendered` bundle loads → highlight moves, auto-scroll follows, seek/stop clears highlights).
+- Current QA gates: `pnpm lint` + `pnpm build` (also the release gate), the `CI` workflow running them on every push/PR to `master`, husky/lint-staged pre-commit, and manual demo verification (`pnpm dev` → `djb.rendered` bundle loads → highlight moves, auto-scroll follows, seek/stop clears highlights).
 - Demo fixture caveat: `apps/demo/public/djb.mxl` has no repeat/volta marks — repeat-path changes (id canonicalization) need an external repeat-containing score to verify.
 - Release verification lives in `RELEASE.md` step 6 (registry dependency-rewrite check + fresh-install smoke).
